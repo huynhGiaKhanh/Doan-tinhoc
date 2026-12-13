@@ -177,4 +177,233 @@ const A=window.A={
  g3l(lv){if(M.run||(S.role!="teacher"&&lv>(S.games.g3||0)))return;newG3(lv);render()},
  g3n(){newG3(M.lv+1);render()},
  g3r(){if(M.run||!M.cmds.length)return;g3pos();M.run=true;M.msg="Robot đang chạy…";render();let i=0;
-  const stop=m=>{clearInterval(M.id);M.run=false;M.step=-1;M.msg=m
+  const stop=m=>{clearInterval(M.id);M.run=false;M.step=-1;M.msg=m;render()};
+  M.id=setInterval(()=>{
+   if(i>=M.cmds.length){const L=MAZE[M.lv];
+    if(L.g[M.r][M.c]=="*"){M.win=true;const k=S.games.g3||0;if(M.lv==k){S.games.g3=k+1;save()}return stop("🎉 Robot đã tới ngôi sao!")}
+    return stop("😅 Robot chưa tới ngôi sao. Em xóa lệnh và thử lại nhé!")}
+   const c=M.cmds[i];M.step=i;i++;
+   if(c==1)M.d=(M.d+3)%4;else if(c==2)M.d=(M.d+1)%4;
+   else{const r=M.r+DR[M.d],cc=M.c+DC[M.d];if(r<0||r>4||cc<0||cc>4||MAZE[M.lv].g[r][cc]=="#")return stop("💥 Robot va phải chướng ngại vật! Em kiểm tra lại lệnh nhé.");M.r=r;M.c=cc}
+   M.msg="Bước "+i+"/"+M.cmds.length;render()},600)},
+ g4m(m){newG4();T.mode=m;render()},
+ g4i(v){v=v.normalize("NFC");if(!T.t0)T.t0=Date.now();$("#tw").innerHTML=twHtml(v);if(v.trim()==tw()){T.ok++;g4adv()}},
+ g4e(){const v=$("#ti").value.normalize("NFC").trim();if(!v)return;if(!T.t0)T.t0=Date.now();if(v==tw())T.ok++;else T.bad++;g4adv()},
+ g4s(){if(!T.t0)T.t0=Date.now();T.bad++;g4adv()},
+ cm(k){S.cm=k;render()},
+ csv(){const H=["Họ tên","Email","Tiến độ (%)","Nhiệm vụ hoàn thành","Tổng số sao","Ghép cặp","Xếp bước","Robot mê cung","Luyện gõ phím","Thi thử tốt nhất (/10)","Cập nhật"];
+  const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+  const R=S.students.map(s=>[s.name,s.email,s.pct||0,Object.keys(s.prog||{}).length,s.score||0,s.games?.g1||0,s.games?.g2||0,s.games?.g3||0,s.games?.g4||0,s.exam?.best??"",s.updatedAt?new Date(s.updatedAt).toLocaleString("vi-VN"):""]);
+  const b=new Blob(["\uFEFF"+[H,...R].map(r=>r.map(q).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="bang-diem-tin-hoc.csv";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+};
+
+/* ===== GIAO DIỆN ===== */
+const bar=p=>`<div class="bar"><div class="fill" style="width:${p}%"></div></div>`;
+const NAVD=[["home","Trang chủ"],["lessons","Kho bài học"],["games","Trò chơi"],["teacher","Khu vực giáo viên"]];
+const grp=v=>["lesson","quiz","exam","rank","badges","cert"].includes(v)?"lessons":/^g\d$/.test(v)?"games":v;
+
+function chrome(h){
+ const g=grp(S.view),dark=document.documentElement.classList.contains("dark");
+ const link=([v,t])=>`<button onclick="A.go('${v}')" class="px-4 py-2 rounded-xl font-extrabold ${g==v?"bg-sky-500 text-white":"hover:bg-sky-100 dark:hover:bg-slate-700"}">${t}</button>`;
+ const BN=[["home","🏠","Trang chủ"],["lessons","🗺️","Nhiệm vụ"],["games","🎮","Trò chơi"],["teacher","👩‍🏫","Giáo viên"],["account","👤","Tài khoản"]];
+ return `<header class="fixed top-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur shadow">
+ <div class="max-w-6xl mx-auto h-16 px-4 flex items-center justify-between gap-2">
+  <button onclick="A.go('home')" class="logo flex items-center gap-2 text-2xl font-extrabold text-sky-600 dark:text-sky-300"><span class="text-3xl">🚀</span>Tin học Vui</button>
+  <nav class="hidden md:flex gap-1">${NAVD.map(link).join("")}</nav>
+  <div class="flex items-center gap-2">
+   ${S.role=="student"?`<span class="hidden sm:inline-block px-3 py-1 rounded-full bg-amber-100 dark:bg-amber-900 font-extrabold">⭐ ${score()}</span>`:""}
+   <button onclick="A.theme()" class="w-11 h-11 rounded-full bg-slate-100 dark:bg-slate-700 text-xl" aria-label="Đổi giao diện Sáng/Tối">${dark?"☀️":"🌙"}</button>
+   <button onclick="A.go('account')" class="btn !py-2 !px-4 !text-base bg-orange-500">${S.u?"👤 "+esc(S.name.split(" ").pop()):"Đăng nhập"}</button>
+  </div></div></header>
+ <main class="max-w-6xl mx-auto px-4 pt-20 md:pt-24 pb-28 md:pb-10">${S.err?`<div class="mb-4 rounded-2xl bg-red-100 text-red-800 px-4 py-3 font-bold">${esc(S.err)}</div>`:""}${h}</main>
+ <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 grid grid-cols-5 bg-white dark:bg-slate-900 border-t shadow-[0_-4px_16px_rgba(0,0,0,.1)] pb-[env(safe-area-inset-bottom)]">
+  ${BN.map(([v,i,t])=>`<button onclick="A.go('${v}')" class="py-2 flex flex-col items-center text-xs font-extrabold ${g==v?"text-sky-600 dark:text-sky-300":"text-slate-500"}"><span class="text-2xl ${g==v?"scale-110":""}">${i}</span>${t}</button>`).join("")}</nav>`;
+}
+
+function home(){
+ const p=pct();
+ return `<section class="rounded-[2rem] bg-gradient-to-br from-sky-400 via-blue-500 to-indigo-500 text-white p-6 md:p-10 grid md:grid-cols-2 gap-6 items-center shadow-xl">
+  <div><h1 class="text-4xl md:text-5xl font-extrabold leading-tight">Cùng Bin và robot Tít đi tìm 6 Viên Ngọc Tin Học!</h1>
+  <p class="mt-3 text-lg md:text-xl opacity-95">Hoàn thành từng nhiệm vụ, trả lời câu hỏi, chơi trò chơi và nhận thật nhiều sao.</p>
+  <div class="mt-5"><div class="flex justify-between font-extrabold mb-1"><span>Tiến độ của em</span><span>${p}%</span></div>${bar(p)}</div>
+  <div class="mt-5 flex flex-wrap gap-3"><button class="btn bg-orange-500" onclick="A.go('lessons')">🚀 Bắt đầu phiêu lưu</button><button class="btn bg-white/25" onclick="A.go('games')">🎮 Chơi trò chơi</button></div></div>
+  <div class="text-center text-[8rem] md:text-[11rem] leading-none select-none">🤖</div></section>
+ <h2 class="text-3xl font-extrabold mt-10 mb-4">4 chủ đề khám phá</h2>
+ <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">${CD.map(([n,ic,c,ls],i)=>`<button onclick="A.go('lessons')" class="card text-left hover:-translate-y-1 transition"><div class="w-16 h-16 rounded-2xl bg-gradient-to-br ${c} flex items-center justify-center text-4xl shadow">${ic}</div><h3 class="text-xl font-extrabold mt-3">Chủ đề ${i+1}</h3><p class="font-bold">${n}</p><p class="text-sm opacity-70 mt-1">${ls.length} bài học · ${ls.length*3} nhiệm vụ</p></button>`).join("")}</div>
+ ${S.u?"":`<div class="card mt-8 flex flex-col md:flex-row items-center justify-between gap-3"><p class="text-lg font-bold">Đăng nhập để lưu tiến độ và điểm sao của em nhé!</p><button class="btn bg-sky-500" onclick="A.go('account')">Đăng nhập / Đăng ký</button></div>`}`;
+}
+
+function lessons(){
+ return subtabs("lessons")+`<h1 class="text-3xl md:text-4xl font-extrabold mb-1">🗺️ Kho bài học</h1><p class="mb-5 font-bold opacity-80">Hoàn thành nhiệm vụ trước để mở khóa nhiệm vụ sau. Tiến độ: ${pct()}%</p><div class="mb-6">${bar(pct())}</div>${S.role=="student"&&pct()>=80?`<button class="btn bg-amber-500 mb-5" onclick="A.go('cert')">🎓 Xem Giấy chứng nhận</button>`:""}
+ <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">${LS.map(l=>{const d=l.tasks.filter(done).length,lock=!open(l.tasks[0]);
+  const cd=CD.findIndex(c=>c[3].includes(l.id))+1;
+  return `<button ${lock?"disabled":""} onclick="A.lesson(${l.id})" class="card p-0 overflow-hidden text-left ${lock?"opacity-60":"hover:-translate-y-1 transition"}">
+  <div class="bg-gradient-to-br ${l.c} h-32 flex items-center justify-center text-7xl">${lock?"🔒":l.ic}</div>
+  <div class="p-5"><p class="text-sm font-bold opacity-70">Chủ đề ${cd}</p><h3 class="text-xl font-extrabold">Bài ${l.id}: ${l.t}</h3><div class="mt-3">${bar(Math.round(d/3*100))}</div><p class="text-sm font-bold mt-1">${d}/3 nhiệm vụ ${d==3?"✅":""}</p></div></button>`}).join("")}</div>`;
+}
+
+function lesson(){
+ const l=LS.find(x=>x.id==S.lid);
+ return `<button class="font-extrabold text-sky-600 dark:text-sky-300 mb-3" onclick="A.go('lessons')">◀ Kho bài học</button>
+ <div class="grid lg:grid-cols-5 gap-6"><div class="lg:col-span-3 space-y-4">
+  <div class="rounded-3xl bg-gradient-to-br ${l.c} text-white p-6 flex items-center gap-4"><span class="text-6xl">${l.ic}</span><div><h1 class="text-2xl md:text-3xl font-extrabold">Bài ${l.id}: ${l.t}</h1><p class="opacity-95">${l.s}</p></div></div>
+  ${l.v?`<div class="aspect-video rounded-3xl overflow-hidden shadow-lg bg-black"><iframe class="w-full h-full" src="https://www.youtube.com/embed/${l.v}" title="Video bài ${l.id}" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>`:`<div class="aspect-video rounded-3xl bg-slate-200 dark:bg-slate-700 flex items-center justify-center text-center font-extrabold text-xl p-4">🎬 Video bài này đang được cập nhật</div>`}</div>
+ <div class="lg:col-span-2 space-y-3"><h2 class="text-2xl font-extrabold">3 nhiệm vụ</h2>${l.tasks.map((t,i)=>{const lk=!open(t),dn=done(t),p=S.prog[t.id];
+  return `<button ${lk?"disabled":""} onclick="A.start('${t.id}')" class="card w-full flex items-center gap-4 text-left ${lk?"opacity-60":"hover:-translate-y-0.5 transition"}"><span class="w-14 h-14 rounded-2xl flex items-center justify-center text-3xl ${dn?"bg-emerald-100":lk?"bg-slate-200 dark:bg-slate-700":"bg-amber-100"}">${dn?"✅":lk?"🔒":"▶️"}</span><span class="flex-1"><b class="text-lg">Nhiệm vụ ${i+1}: ${t.n}</b><br><span class="text-sm font-bold opacity-70">${t.qs.length} câu hỏi ${p?"· "+stars(p.c)||"":""}</span></span></button>`}).join("")}</div></div>`;
+}
+
+function quiz(){
+ const q=S.quiz,t=q.t,n=t.qs.length;
+ if(q.fin){const nx=TASKS[TASKS.indexOf(t)+1];
+  return `<div class="card text-center max-w-xl mx-auto"><div class="text-7xl">${q.c==n?"🏆":"🎉"}</div><h2 class="text-3xl font-extrabold mt-2">Hoàn thành nhiệm vụ!</h2><p class="text-xl my-3 font-bold">Em đúng ${q.c}/${n} câu</p><div class="text-4xl mb-2">${stars(q.c)||"💪"}</div><p class="mb-4 font-bold">Tiến độ: ${pct()}%</p>${bar(pct())}<div class="flex flex-col sm:flex-row gap-3 justify-center mt-5"><button class="btn bg-sky-500" onclick="A.lesson(${t.l.id})">Về bài học</button>${nx?`<button class="btn bg-emerald-500" onclick="A.start('${nx.id}')">Nhiệm vụ tiếp ▶</button>`:""}</div></div>`}
+ const c=t.qs[q.qi],ok=q.sel!=null,right=q.sel==c.a;
+ return `<div class="max-w-2xl mx-auto"><button class="font-extrabold text-sky-600 dark:text-sky-300 mb-3" onclick="A.lesson(${t.l.id})">◀ Bài ${t.l.id}</button>
+ <div class="card"><div class="flex justify-between font-extrabold mb-2"><span>${t.n}</span><span>Câu ${q.qi+1}/${n}</span></div>${bar(Math.round((q.qi+(ok?1:0))/n*100))}
+ <h2 class="text-2xl font-extrabold my-5">${c.q}</h2>
+ <div class="grid gap-3 ${c.o.length==2?"grid-cols-2":""}">${c.o.map((o,i)=>{let k="border-sky-200 dark:border-slate-600 bg-sky-50 dark:bg-slate-700 hover:border-sky-500";
+  if(ok)k=i==c.a?"border-emerald-500 bg-emerald-100 dark:bg-emerald-900 text-emerald-900 dark:text-emerald-100":i==q.sel?"border-red-500 bg-red-100 dark:bg-red-900 text-red-900 dark:text-red-100":"opacity-50 border-transparent bg-slate-100 dark:bg-slate-700";
+  return `<button class="opt ${k} ${c.o.length==2?"text-center":""}" ${ok?"disabled":""} onclick="A.ans(${i})">${c.o.length==2?"":"<b>"+"ABCD"[i]+".</b> "}${o}</button>`}).join("")}</div>
+ ${ok?`<div class="mt-5 rounded-2xl p-4 text-lg font-bold ${right?"bg-emerald-100 text-emerald-900":"bg-amber-100 text-amber-900"}">${right?"🎉 Chính xác! ⭐ +1 sao. ":"😅 Chưa đúng. Đáp án: "+c.o[c.a]+". "}${c.e}</div><button class="btn bg-emerald-500 w-full mt-4" onclick="A.next()">${q.qi+1>=n?"Hoàn thành 🏁":"Câu tiếp theo ▶"}</button>`:""}</div></div>`;
+}
+
+function games(){
+ const g=(k,ic,t,d,c)=>`<button onclick="A.go('${k}')" class="card text-left hover:-translate-y-1 transition"><div class="h-32 rounded-2xl bg-gradient-to-br ${c} flex items-center justify-center text-7xl">${ic}</div><h3 class="text-2xl font-extrabold mt-3">${t}</h3><p class="font-bold opacity-80">${d}</p><p class="mt-2 text-xl">${S.games[k]?stars(S.games[k]):"Chưa chơi"}</p></button>`;
+ return `<h1 class="text-3xl md:text-4xl font-extrabold mb-5">🎮 Trò chơi & Thực hành</h1><div class="grid md:grid-cols-2 gap-6">${g("g1","🧩","Kho Báu Biểu Tượng","Ghép khái niệm với biểu tượng phù hợp.","from-fuchsia-400 to-pink-500")}${g("g2","🌉","Xếp Đúng Các Bước","Sắp xếp các bước theo đúng thứ tự.","from-cyan-400 to-blue-500")}${g("g3","🤖","Robot Vượt Mê Cung","Xếp lệnh để robot tìm ngôi sao.","from-emerald-400 to-teal-500")}${g("g4","⌨️","Góc Luyện Gõ Phím","Gõ nhanh các từ khóa Tin học.","from-amber-400 to-orange-500")}</div>`;
+}
+
+function g1(){
+ if(G1.fin)return `<div class="card text-center max-w-xl mx-auto"><div class="text-7xl">🏅</div><h2 class="text-3xl font-extrabold">Em đã mở được kho báu!</h2><p class="text-4xl my-3">${stars(G1.s)}</p><p class="font-bold mb-4">Số lần ghép sai: ${G1.miss}</p><div class="flex gap-3 justify-center flex-wrap"><button class="btn bg-fuchsia-500" onclick="A.go('g1')">Chơi lại</button><button class="btn bg-sky-500" onclick="A.go('games')">Trò chơi khác</button></div></div>`;
+ const cell=(i,side)=>{const m=G1.ok.includes(i),s=side=="L"&&G1.sel==i;
+  return `<button ${m?"disabled":""} onclick="A.g1${side.toLowerCase()}(${i})" class="rounded-2xl border-2 min-h-[64px] font-extrabold ${side=="L"?"text-lg px-2":"text-4xl"} ${m?"bg-emerald-100 border-emerald-500 text-emerald-900 opacity-70":s?"bg-amber-200 border-amber-500 text-slate-900 scale-105":"bg-white dark:bg-slate-700 border-sky-200 dark:border-slate-600"}">${side=="L"?PAIRS[i][0]:PAIRS[i][1]}</button>`};
+ return `<div class="max-w-2xl mx-auto"><button class="font-extrabold text-sky-600 dark:text-sky-300 mb-3" onclick="A.go('games')">◀ Trò chơi</button><div class="card"><h2 class="text-2xl font-extrabold">🧩 Kho Báu Biểu Tượng</h2><p class="my-2 font-bold">Tít tìm thấy 8 chiếc hộp bí ẩn. Giúp Bin ghép đúng từng cặp nhé!</p>${bar(G1.ok.length/8*100)}<p class="my-3 rounded-2xl bg-sky-100 dark:bg-slate-700 p-3 font-bold">${G1.msg}</p>
+ <div class="grid grid-cols-2 gap-6"><div class="grid gap-2">${G1.L.map(i=>cell(i,"L")).join("")}</div><div class="grid gap-2">${G1.R.map(i=>cell(i,"R")).join("")}</div></div></div></div>`;
+}
+
+function g2(){
+ if(G2.fin)return `<div class="card text-center max-w-xl mx-auto"><div class="text-7xl">🏗️</div><h2 class="text-3xl font-extrabold">Em là Kiến Trúc Sư Nhí!</h2><p class="text-4xl my-3">${stars(G2.s)}</p><div class="flex gap-3 justify-center flex-wrap"><button class="btn bg-cyan-500" onclick="A.go('g2')">Chơi lại</button><button class="btn bg-sky-500" onclick="A.go('games')">Trò chơi khác</button></div></div>`;
+ const [tt,st]=LV[G2.lv];
+ return `<div class="max-w-2xl mx-auto"><button class="font-extrabold text-sky-600 dark:text-sky-300 mb-3" onclick="A.go('games')">◀ Trò chơi</button><div class="card"><div class="flex justify-between font-extrabold"><h2 class="text-2xl">🌉 ${tt}</h2><span>Màn ${G2.lv+1}/3</span></div>
+ <p class="my-3 rounded-2xl bg-sky-100 dark:bg-slate-700 p-3 font-bold">${G2.msg}</p>
+ <p class="font-extrabold mb-2">Thứ tự của em (chạm để bỏ ra):</p><div class="grid gap-2 mb-4">${[0,1,2,3,4].map(k=>{const i=G2.ord[k];return i==null?`<div class="rounded-2xl border-2 border-dashed border-sky-300 min-h-[52px] px-4 py-3 opacity-60">${k+1}. …</div>`:`<button onclick="A.g2o(${i})" class="text-left rounded-2xl border-2 min-h-[52px] px-4 py-3 font-bold ${G2.ok?"bg-emerald-100 border-emerald-500 text-emerald-900":"bg-amber-100 border-amber-400 text-slate-900"}">${k+1}. ${st[i]}</button>`}).join("")}</div>
+ ${G2.pool.length?`<p class="font-extrabold mb-2">Các bước còn lại:</p><div class="grid gap-2">${G2.pool.map(i=>`<button onclick="A.g2p(${i})" class="text-left rounded-2xl border-2 border-sky-200 dark:border-slate-600 bg-white dark:bg-slate-700 min-h-[52px] px-4 py-3 font-bold">${st[i]}</button>`).join("")}</div>`:""}
+ ${G2.ok?`<button class="btn bg-emerald-500 w-full mt-4" onclick="A.g2n()">${G2.lv>=2?"Hoàn thành 🏁":"Màn tiếp theo ▶"}</button>`:G2.ord.length==5?`<button class="btn bg-cyan-500 w-full mt-4" onclick="A.g2c()">Kiểm tra ✔</button>`:""}</div></div>`;
+}
+
+function subtabs(c){
+ const L=[["lessons","📚","Bài học"],["exam","📝","Thi thử"],["rank","🏆","Xếp hạng"],["badges","🏅","Huy hiệu"]];
+ return `<div class="flex gap-2 overflow-x-auto pb-3 mb-3">${L.map(([v,i,t])=>`<button onclick="A.go('${v}')" class="shrink-0 px-4 py-2 rounded-2xl font-extrabold ${c==v?"bg-orange-500 text-white shadow":"bg-white dark:bg-slate-800"}">${i} ${t}</button>`).join("")}</div>`;
+}
+
+function exam(){
+ if(!X)newX();
+ if(!X.run&&!X.fin)return subtabs("exam")+`<div class="card text-center max-w-xl mx-auto"><div class="text-7xl">📝</div><h2 class="text-3xl font-extrabold my-2">Thi thử 10 phút</h2><p class="font-bold mb-4">15 câu hỏi ngẫu nhiên từ các bài học, có đồng hồ đếm ngược. Nộp bài là chấm điểm ngay.${S.exam?` Điểm cao nhất của em: ${S.exam.best}/10.`:""}</p><button class="btn bg-orange-500" onclick="A.xstart()">▶ Bắt đầu làm bài</button></div>`;
+ if(X.fin)return subtabs("exam")+`<div class="card text-center max-w-xl mx-auto mb-5"><div class="text-7xl">${X.sc>=8?"🏆":X.sc>=5?"🎉":"💪"}</div><h2 class="text-3xl font-extrabold">Điểm: ${X.sc}/10</h2><p class="font-bold my-2">Đúng ${X.ok}/15 câu · Thời gian ${fmt(X.used)}</p><p class="font-bold mb-3">Xem lại từng câu ở bên dưới nhé!</p><div class="flex gap-3 justify-center flex-wrap"><button class="btn bg-orange-500" onclick="A.xstart()">Thi lại</button><button class="btn bg-sky-500" onclick="A.go('rank')">Xem xếp hạng</button></div></div>
+ <div class="max-w-2xl mx-auto grid gap-3">${X.qs.map((q,i)=>{const r=X.a[i]==q.a;return `<div class="card !p-4 border-l-8 ${r?"border-emerald-500":"border-red-500"}"><p class="font-extrabold">${r?"✅":"❌"} Câu ${i+1}. ${q.q}</p><p class="font-bold mt-1">Em chọn: ${X.a[i]==null?"(bỏ trống)":q.o[X.a[i]]}${r?""?"":"":" · Đáp án: "+q.o[q.a]}</p><p class="text-sm opacity-80 mt-1">${q.e}</p></div>`}).join("")}</div>`;
+ return `<div class="max-w-2xl mx-auto"><div class="sticky top-16 z-20 -mx-4 px-4 py-2 bg-sky-50/95 dark:bg-slate-900/95 flex justify-between items-center"><b id="tm" class="text-2xl">⏱️ ${fmt(X.left)}</b><span class="font-extrabold">Đã làm ${X.a.filter(x=>x!=null).length}/15</span></div>
+ ${X.qs.map((q,i)=>`<div class="card !p-4 mb-4"><p class="font-extrabold text-lg mb-3">Câu ${i+1}. ${q.q}</p><div class="grid gap-2 ${q.o.length==2?"grid-cols-2":""}">${q.o.map((o,j)=>`<button onclick="A.xa(${i},${j})" class="opt !py-3 ${X.a[i]==j?"border-sky-500 bg-sky-100 dark:bg-sky-900":"border-sky-200 dark:border-slate-600 bg-white dark:bg-slate-700"}">${q.o.length==2?"":"ABCD"[j]+". "}${o}</button>`).join("")}</div></div>`).join("")}
+ <button class="btn bg-emerald-500 w-full" onclick="A.xs()">Nộp bài ✔</button></div>`;
+}
+
+function rank(){
+ const h=subtabs("rank")+`<h1 class="text-3xl font-extrabold mb-4">🏆 Bảng xếp hạng Top 10</h1>`,L=S.rank;
+ if(!S.u)return h+`<div class="card text-center max-w-xl mx-auto"><p class="font-bold mb-4">Hãy đăng nhập để xem bảng xếp hạng nhé!</p><button class="btn bg-sky-500" onclick="A.go('account')">Đăng nhập</button></div>`;
+ if(!L)return h+`<div class="card text-center font-bold max-w-xl mx-auto">Đang tải bảng xếp hạng…</div>`;
+ if(!L.length)return h+`<div class="card text-center font-bold max-w-xl mx-auto">Chưa có học sinh nào trên bảng xếp hạng.</div>`;
+ return h+`<div class="max-w-2xl mx-auto grid gap-3">${L.map((r,i)=>`<div class="card !p-4 flex items-center gap-4 ${S.u&&r.id==S.u.uid?"ring-4 ring-orange-400":""}"><span class="w-12 text-3xl text-center font-extrabold">${["🥇","🥈","🥉"][i]||i+1}</span><span class="flex-1"><b class="text-lg">${esc(r.name)}</b><br><span class="text-sm font-bold opacity-70">Tiến độ ${r.pct||0}%</span></span><span class="text-xl font-extrabold">⭐ ${r.score||0}</span></div>`).join("")}<button class="btn bg-sky-500" onclick="A.rk()">🔄 Tải lại</button></div>`;
+}
+
+function badges(){
+ const n=BADGES.filter(b=>b.ok()).length;
+ return subtabs("badges")+`<h1 class="text-3xl font-extrabold mb-1">🏅 Huy hiệu của em</h1><p class="font-bold mb-4">Đã mở ${n}/${BADGES.length} huy hiệu</p>
+ <div class="grid grid-cols-2 md:grid-cols-4 gap-4">${BADGES.map(b=>{const o=b.ok();return `<div class="card text-center !p-4 ${o?"":"opacity-50 grayscale"}"><div class="text-5xl">${o?b.ic:"🔒"}</div><p class="font-extrabold mt-2">${b.n}</p><p class="text-sm font-bold opacity-70">${b.d}</p></div>`}).join("")}</div>
+ <div class="card mt-6 text-center max-w-xl mx-auto"><div class="text-5xl">🎓</div><h2 class="text-2xl font-extrabold my-2">Giấy chứng nhận</h2>${S.role=="student"&&pct()>=80?`<p class="font-bold mb-3">Chúc mừng! Em đã đạt ${pct()}% tiến độ.</p><button class="btn bg-amber-500" onclick="A.go('cert')">Xem Giấy chứng nhận</button>`:`<p class="font-bold mb-2">Hoàn thành từ 80% tiến độ để nhận giấy chứng nhận. Hiện tại: ${pct()}%.</p>${bar(pct())}`}</div>`;
+}
+
+function cert(){
+ if(S.role!=="student"||pct()<80)return subtabs("badges")+`<div class="card text-center max-w-xl mx-auto font-bold">Em cần đăng nhập tài khoản Học sinh và đạt từ 80% tiến độ để nhận Giấy chứng nhận.</div>`;
+ const d=new Date(S.certDate||Date.now()).toLocaleDateString("vi-VN"),n=BADGES.filter(b=>b.ok()).length;
+ return `<div class="noprint flex gap-3 justify-center flex-wrap mb-4"><button class="btn bg-sky-500" onclick="A.go('badges')">◀ Quay lại</button><button class="btn bg-emerald-500" onclick="window.print()">🖨️ Tải / In giấy khen</button></div>
+ <div id="cert" class="max-w-4xl mx-auto bg-amber-50 text-slate-800 rounded-3xl shadow-2xl p-3 md:p-5"><div class="border-[6px] border-double border-amber-500 rounded-2xl p-6 md:p-12 text-center bg-gradient-to-b from-amber-50 to-orange-50">
+  <div class="text-6xl md:text-7xl">🏆</div><p class="logo text-xl md:text-2xl font-extrabold text-sky-700 mt-2">Tin học Vui</p>
+  <h1 class="logo text-4xl md:text-6xl font-extrabold text-orange-600 my-3">GIẤY CHỨNG NHẬN</h1>
+  <p class="text-lg md:text-xl font-bold">Trao tặng bạn</p>
+  <p class="logo text-3xl md:text-5xl font-extrabold text-sky-700 my-4 border-b-4 border-dotted border-amber-400 inline-block px-6">${esc(S.name)}</p>
+  <p class="text-lg md:text-xl font-bold max-w-2xl mx-auto">đã hoàn thành ${pct()}% chương trình học Tin học qua nhiệm vụ, đạt ${score()} ⭐ và ${n} huy hiệu.</p>
+  <div class="flex justify-between items-end mt-10 text-base md:text-lg font-bold"><span>Ngày ${d}</span><span class="text-5xl">🤖</span><span>Robot Tít và Bin</span></div></div></div>`;
+}
+
+function g3(){
+ const L=MAZE[M.lv],k=S.games.g3||0,done3=M.win&&M.lv==2;
+ const cell=(r,c)=>{const o=L.g[r][c],rb=M.r==r&&M.c==c;
+  return `<div class="aspect-square rounded-xl flex items-center justify-center text-3xl md:text-4xl relative ${o=="#"?"bg-slate-400 dark:bg-slate-600":(r+c)%2?"bg-sky-100 dark:bg-slate-700":"bg-sky-50 dark:bg-slate-600"}">${o=="#"?"🧱":o=="*"&&!rb?"⭐":""}${rb?`🤖<span class="absolute -top-1 -right-1 text-base">${AR[M.d]}</span>`:""}</div>`};
+ const bt=(c,t,cl)=>`<button class="btn ${cl}" onclick="${c}">${t}</button>`;
+ return `<div class="max-w-2xl mx-auto"><button class="font-extrabold text-sky-600 dark:text-sky-300 mb-3" onclick="A.go('games')">◀ Trò chơi</button><div class="card">
+ <h2 class="text-2xl font-extrabold">🤖 Robot Vượt Mê Cung</h2><p class="font-bold my-1">Xếp lệnh để robot đi tới ⭐ mà không đụng 🧱. Sao đã nhận: ${k?stars(k):"chưa có"}</p>
+ <div class="flex gap-2 my-3">${MAZE.map((m,i)=>`<button onclick="A.g3l(${i})" class="flex-1 rounded-2xl py-2 font-extrabold ${M.lv==i?"bg-emerald-500 text-white":"bg-slate-100 dark:bg-slate-700"} ${i>k&&S.role!="teacher"?"opacity-50":""}">${i>k&&S.role!="teacher"?"🔒 ":""}${m.n}</button>`).join("")}</div>
+ <div class="grid grid-cols-5 gap-1.5 max-w-sm mx-auto">${[0,1,2,3,4].map(r=>[0,1,2,3,4].map(c=>cell(r,c)).join("")).join("")}</div>
+ <p class="my-3 rounded-2xl bg-sky-100 dark:bg-slate-700 p-3 font-bold text-center">${M.msg}</p>
+ <div class="flex flex-wrap gap-2 min-h-[48px] mb-3">${M.cmds.length?M.cmds.map((c,i)=>`<span class="px-3 py-2 rounded-xl font-bold text-slate-900 ${M.step==i?"bg-emerald-300":"bg-amber-100"}">${i+1}. ${CMD[c]}</span>`).join(""):`<span class="opacity-60 font-bold">Hàng đợi lệnh đang trống</span>`}</div>
+ <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">${bt("A.g3a(0)",CMD[0],"bg-sky-500")}${bt("A.g3a(1)",CMD[1],"bg-violet-500")}${bt("A.g3a(2)",CMD[2],"bg-pink-500")}${bt("A.g3x()","🗑️ Xóa lệnh","bg-slate-500")}</div>
+ <button class="btn bg-emerald-500 w-full mt-3 !text-xl" onclick="A.g3r()" ${M.run?"disabled":""}>▶ Chạy</button>
+ ${M.win?`<div class="mt-4 text-center font-extrabold">${done3?"🏅 Em đã vượt qua cả 3 màn! "+stars(S.games.g3||0):`<button class="btn bg-orange-500" onclick="A.g3n()">Màn tiếp theo ▶</button>`}</div>`:""}</div></div>`;
+}
+
+function g4(){
+ if(T.fin)return `<div class="card text-center max-w-xl mx-auto"><div class="text-7xl">⚡</div><h2 class="text-3xl font-extrabold">Hoàn thành luyện gõ!</h2><p class="text-4xl my-3">${stars(T.s)}</p><div class="grid grid-cols-3 gap-3 font-extrabold my-4"><div class="rounded-2xl bg-emerald-100 text-emerald-900 p-3">${T.ok}<br><span class="text-sm">từ đúng</span></div><div class="rounded-2xl bg-red-100 text-red-900 p-3">${T.bad}<br><span class="text-sm">từ sai</span></div><div class="rounded-2xl bg-sky-100 text-sky-900 p-3">${T.wpm}<br><span class="text-sm">từ/phút</span></div></div><div class="flex gap-3 justify-center flex-wrap"><button class="btn bg-amber-500" onclick="A.go('g4')">Gõ lại</button><button class="btn bg-sky-500" onclick="A.go('games')">Trò chơi khác</button></div></div>`;
+ const m=(k,t)=>`<button onclick="A.g4m('${k}')" class="flex-1 rounded-2xl py-2 font-extrabold ${T.mode==k?"bg-amber-500 text-white":"bg-slate-100 dark:bg-slate-700"}">${t}</button>`;
+ return `<div class="max-w-2xl mx-auto"><button class="font-extrabold text-sky-600 dark:text-sky-300 mb-3" onclick="A.go('games')">◀ Trò chơi</button><div class="card"><h2 class="text-2xl font-extrabold">⌨️ Góc Luyện Gõ Phím</h2>
+ <div class="flex gap-2 my-3">${m("cd","Có dấu")}${m("kd","Không dấu")}</div><p id="ts" class="font-extrabold">${g4line()}</p>
+ <div id="tw" class="my-4 rounded-2xl bg-sky-100 dark:bg-slate-700 py-8 text-center text-3xl md:text-5xl font-extrabold">${twHtml("")}</div>
+ <input id="ti" class="inp text-2xl text-center" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Gõ từ ở trên vào đây" oninput="A.g4i(this.value)" onkeydown="if(event.key=='Enter')A.g4e()">
+ <div class="grid grid-cols-2 gap-3 mt-3"><button class="btn bg-slate-500" onclick="A.g4s()">Bỏ qua</button><button class="btn bg-emerald-500" onclick="A.g4e()">Xong ✔</button></div></div></div>`;
+}
+
+function drawChart(){
+ const el=$("#ch");if(!el||!window.Chart)return;CH&&CH.destroy();
+ const dark=document.documentElement.classList.contains("dark"),st=S.students,m=S.cm;
+ let labels,data,lab,max;
+ if(m=="cd"){labels=CD.map((c,i)=>"Chủ đề "+(i+1));lab="Hoàn thành trung bình (%)";max=100;
+  data=CD.map(c=>{const ids=c[3].flatMap(id=>LS.find(l=>l.id==id).tasks.map(t=>t.id));return st.length?Math.round(st.reduce((a,s)=>a+ids.filter(i=>s.prog?.[i]).length/ids.length*100,0)/st.length):0})}
+ else{labels=st.map(s=>s.name||s.email);data=st.map(s=>m=="pct"?s.pct||0:s.score||0);lab=m=="pct"?"Tiến độ (%)":"Số sao";max=m=="pct"?100:undefined}
+ Chart.defaults.color=dark?"#e2e8f0":"#334155";
+ CH=new Chart(el,{type:"bar",data:{labels,datasets:[{label:lab,data,backgroundColor:["#38bdf8","#fbbf24","#f472b6","#34d399","#a78bfa","#fb923c"],borderRadius:8}]},options:{responsive:true,maintainAspectRatio:false,animation:false,scales:{y:{beginAtZero:true,max}}}});
+}
+
+function teacher(){
+ if(S.role!=="teacher")return `<div class="card text-center max-w-xl mx-auto"><div class="text-7xl">👩‍🏫</div><h2 class="text-2xl font-extrabold my-2">Khu vực dành cho giáo viên</h2><p class="mb-4 font-bold">Hãy đăng nhập bằng tài khoản Giáo viên để xem tiến độ và điểm của học sinh.</p><button class="btn bg-sky-500" onclick="A.go('account')">Đăng nhập</button></div>`;
+ const st=[...S.students].sort((a,b)=>(a.name||"").localeCompare(b.name||"")),avg=st.length?Math.round(st.reduce((a,s)=>a+(s.pct||0),0)/st.length):0;
+ const gs=s=>[["g1","🧩"],["g2","🌉"],["g3","🤖"],["g4","⌨️"]].map(([k,i])=>`${i} ${s.games?.[k]?stars(s.games[k]):"–"}`).join("<br>");
+ return `<h1 class="text-3xl font-extrabold mb-4">📊 Thống kê học sinh</h1><div class="grid sm:grid-cols-3 gap-4 mb-5"><div class="card text-center"><p class="text-4xl font-extrabold">${st.length}</p><p class="font-bold">Học sinh</p></div><div class="card text-center"><p class="text-4xl font-extrabold">${avg}%</p><p class="font-bold">Tiến độ trung bình</p></div><div class="card text-center"><p class="text-4xl font-extrabold">${st.reduce((a,s)=>a+(s.score||0),0)}</p><p class="font-bold">Tổng số sao</p></div></div>
+ <div class="card mb-5"><div class="flex flex-wrap gap-2 items-center justify-between mb-3"><h2 class="text-xl font-extrabold">📈 Biểu đồ</h2><div class="flex gap-2 flex-wrap">${[["pct","Tiến độ (%)"],["score","Số sao"],["cd","Theo chủ đề"]].map(([k,t])=>`<button onclick="A.cm('${k}')" class="px-3 py-2 rounded-xl font-extrabold ${S.cm==k?"bg-sky-500 text-white":"bg-slate-100 dark:bg-slate-700"}">${t}</button>`).join("")}</div></div><div class="relative h-72"><canvas id="ch"></canvas></div></div>
+ <div class="flex justify-end mb-3"><button class="btn bg-emerald-500" onclick="A.csv()">⬇️ Xuất bảng điểm (.csv)</button></div>
+ <div class="card overflow-x-auto"><table class="w-full min-w-[640px] text-left"><thead><tr class="border-b-2 font-extrabold"><th class="p-3">Học sinh</th><th class="p-3 w-1/4">Tiến độ</th><th class="p-3">Sao</th><th class="p-3">Trò chơi</th><th class="p-3">Thi thử</th><th class="p-3">Cập nhật</th></tr></thead><tbody>
+ ${st.length?st.map(s=>`<tr class="border-b dark:border-slate-700"><td class="p-3 font-bold">${esc(s.name)}<br><span class="text-xs opacity-60">${esc(s.email)}</span></td><td class="p-3">${bar(s.pct||0)}<span class="text-sm font-bold">${s.pct||0}%</span></td><td class="p-3 font-extrabold">⭐ ${s.score||0}</td><td class="p-3 text-sm">${gs(s)}</td><td class="p-3 font-bold">${s.exam?.best??"–"}/10</td><td class="p-3 text-sm">${s.updatedAt?new Date(s.updatedAt).toLocaleString("vi-VN"):"–"}</td></tr>`).join(""):`<tr><td colspan="6" class="p-6 text-center font-bold opacity-70">Chưa có học sinh nào. Hãy đăng nhập tài khoản Demo Học sinh để thử.</td></tr>`}</tbody></table></div>`;
+}
+
+function account(){
+ if(S.u)return `<div class="card max-w-xl mx-auto text-center"><div class="text-7xl">${S.role=="teacher"?"👩‍🏫":"🧒"}</div><h2 class="text-2xl font-extrabold mt-2">${esc(S.name)}</h2><p class="font-bold opacity-70">${esc(S.u.email)} · ${S.role=="teacher"?"Giáo viên":"Học sinh"}</p>
+  ${S.role=="student"?`<p class="text-xl font-extrabold mt-4">⭐ ${score()} sao · Tiến độ ${pct()}%</p><div class="mt-2">${bar(pct())}</div>`:""}<button class="btn bg-red-500 mt-6" onclick="A.out()">Đăng xuất</button></div>`;
+ const reg=S.mode=="reg";
+ return `<div class="card max-w-md mx-auto"><h2 class="text-2xl font-extrabold text-center mb-4">${reg?"Tạo tài khoản mới":"Đăng nhập"}</h2>
+ <div class="grid gap-3">${reg?`<input id="nm" class="inp" placeholder="Tên của em">`:""}<input id="em" type="email" class="inp" placeholder="Email"><input id="pw" type="password" class="inp" placeholder="Mật khẩu (ít nhất 6 kí tự)">
+ ${reg?`<div class="flex gap-3"><label class="flex-1 rounded-2xl border-2 border-sky-200 p-3 font-bold text-center cursor-pointer"><input type="radio" name="role" value="student" checked> 🧒 Học sinh</label><label class="flex-1 rounded-2xl border-2 border-sky-200 p-3 font-bold text-center cursor-pointer"><input type="radio" name="role" value="teacher"> 👩‍🏫 Giáo viên</label></div>`:""}
+ ${S.msg?`<p class="rounded-2xl bg-red-100 text-red-800 p-3 font-bold">${esc(S.msg)}</p>`:""}
+ <button class="btn bg-sky-500" onclick="A.submit()">${reg?"Đăng ký":"Đăng nhập"}</button>
+ <button class="font-extrabold text-sky-600 dark:text-sky-300" onclick="A.mode('${reg?"login":"reg"}')">${reg?"Đã có tài khoản? Đăng nhập":"Chưa có tài khoản? Đăng ký"}</button></div>
+ <div class="border-t-2 border-dashed my-4"></div><p class="text-center font-extrabold mb-2">Dành cho giảng viên chấm bài</p>
+ <div class="grid gap-3"><button class="btn bg-emerald-500" onclick="A.demo('student')">🧒 Vào nhanh bằng tài khoản Demo Học sinh</button><button class="btn bg-violet-500" onclick="A.demo('teacher')">👩‍🏫 Vào nhanh bằng tài khoản Demo Giáo viên</button></div></div>`;
+}
+
+function render(){
+ const V={home,lessons,lesson,quiz,games,g1,g2,g3,g4,exam,rank,badges,cert,teacher,account};
+ const y=scrollY;$("#app").innerHTML=chrome((V[S.view]||home)());scrollTo(0,y);
+ if(S.view=="teacher"&&S.role=="teacher")drawChart();
+ if(S.view=="g4"&&!T.fin)$("#ti")?.focus();
+ tickX();
+}
+try{if(localStorage.getItem("dark")=="1")document.documentElement.classList.add("dark")}catch(e){}
+render();
+</script>
+</body>
+</html>
