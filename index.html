@@ -19,6 +19,7 @@ h1,h2,h3,.logo{font-family:'Baloo 2','Nunito',sans-serif}
 .opt{@apply w-full text-left rounded-2xl border-2 px-5 py-4 text-lg font-bold min-h-[56px] transition active:scale-[.98]}
 </style>
 <style>@media print{@page{size:A4 landscape;margin:8mm}html,body{background:#fff!important}header,nav,.noprint{display:none!important}main{padding:0!important;max-width:none!important}#cert{box-shadow:none!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style>
+<link rel="stylesheet" href="theme.css">
 </head>
 <body class="bg-sky-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 min-h-screen">
 <div id="app"></div>
@@ -142,7 +143,9 @@ const A=window.A={
  next(){const q=S.quiz;q.qi++;q.sel=null;
   if(q.qi>=q.t.qs.length){q.fin=true;const old=S.prog[q.t.id];if(!old||old.c<q.c)S.prog[q.t.id]={c:q.c,n:q.t.qs.length};save()}
   render();scrollTo(0,0)},
- theme(){const d=document.documentElement.classList.toggle("dark");try{localStorage.setItem("dark",d?1:0)}catch(e){}render()},
+ theme(){const d=document.documentElement.classList.toggle("dark");document.documentElement.dataset.theme=d?"xmas":"tet";try{localStorage.setItem("dark",d?1:0)}catch(e){}fx();if(S.view=="teacher"&&S.role=="teacher")drawChart()},
+ mas(){setTimeout(()=>{const m=$("#mas"),i=$("#pw");if(!m||!i)return;const f=document.activeElement==i;m.classList.toggle("m-down",f||i.type=="text");m.classList.toggle("m-cover",f&&i.type=="password")},0)},
+ eye(){const i=$("#pw"),b=$("#eye");if(!i)return;const show=i.type=="password";i.type=show?"text":"password";b.textContent=show?"🙈":"👁️";i.focus();A.mas()},
  mode(m){S.mode=m;S.msg="";render()},
  async submit(){
   const v=id=>($("#"+id)?.value||"").trim(),reg=S.mode=="reg";
@@ -203,17 +206,43 @@ const bar=p=>`<div class="bar"><div class="fill" style="width:${p}%"></div></div
 const NAVD=[["home","Trang chủ"],["lessons","Kho bài học"],["games","Trò chơi"],["teacher","Khu vực giáo viên"]];
 const grp=v=>["lesson","quiz","exam","rank","badges","cert"].includes(v)?"lessons":/^g\d$/.test(v)?"games":v;
 
+/* ===== THEME LỄ HỘI ===== */
+function fx(){
+ let e=$("#fx");if(!e){e=document.createElement("div");e.id="fx";document.body.appendChild(e)}
+ const d=document.documentElement.classList.contains("dark");
+ e.className=d?"snow":"petal";
+ e.innerHTML=Array.from({length:d?38:24},()=>`<i style="left:${(Math.random()*100).toFixed(1)}%;animation-duration:${(9+Math.random()*10).toFixed(1)}s;animation-delay:-${(Math.random()*16).toFixed(1)}s;--s:${(.5+Math.random()*.9).toFixed(2)};--x:${(Math.random()*90-45)|0}px"></i>`).join("");
+}
+const flw=(x,y,c)=>`<g transform="translate(${x} ${y})">${[0,72,144,216,288].map(a=>`<circle cx="${(Math.cos(a*Math.PI/180)*5).toFixed(1)}" cy="${(Math.sin(a*Math.PI/180)*5).toFixed(1)}" r="4.2" fill="${c}"/>`).join("")}<circle r="2" fill="#b45309"/></g>`;
+const branch=c=>`<svg viewBox="0 0 120 190" class="w-full"><path d="M0 8Q46 24 62 78T108 184" stroke="#7c2d12" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M40 44Q74 34 104 50M64 96Q34 100 12 132" stroke="#7c2d12" stroke-width="3" fill="none"/>${[[40,44],[74,36],[104,50],[62,80],[34,100],[12,132],[90,150],[106,182]].map(([x,y])=>flw(x,y,c)).join("")}</svg>`;
+const lantern=`<svg viewBox="0 0 60 120" class="w-[70%] mx-auto sway"><path d="M30 0V16" stroke="#92400e" stroke-width="3"/><rect x="22" y="14" width="16" height="7" rx="2" fill="#f59e0b"/><ellipse cx="30" cy="52" rx="26" ry="31" fill="#dc2626"/><path d="M30 21V83M17 26Q9 52 17 78M43 26Q51 52 43 78" stroke="#fbbf24" stroke-width="2" fill="none"/><rect x="22" y="82" width="16" height="7" rx="2" fill="#f59e0b"/><path d="M30 89V112M24 89L22 108M36 89L38 108" stroke="#fbbf24" stroke-width="3"/></svg>`;
+const pineG=`<rect x="42" y="118" width="16" height="26" fill="#7c2d12"/><path d="M50 8L84 56H16Z" fill="#15803d"/><path d="M50 34L90 92H10Z" fill="#16a34a"/><path d="M50 66L96 126H4Z" fill="#15803d"/><path d="M50 0l4 9h9l-7 5 3 9-9-6-9 6 3-9-7-5h9z" fill="#fde047"/><circle cx="38" cy="60" r="4" fill="#ef4444"/><circle cx="62" cy="88" r="4" fill="#38bdf8"/><circle cx="30" cy="108" r="4" fill="#fde047"/><circle cx="70" cy="114" r="4" fill="#ef4444"/>`;
+const pine=`<svg viewBox="0 0 100 150" class="w-full">${pineG}</svg>`;
+const gift=`<svg viewBox="0 0 90 90" class="w-[80%] mx-auto"><rect x="8" y="36" width="74" height="48" rx="4" fill="#dc2626"/><rect x="4" y="26" width="82" height="16" rx="4" fill="#ef4444"/><rect x="38" y="26" width="14" height="58" fill="#fde047"/><path d="M45 26C30 6 14 14 24 24M45 26C60 6 76 14 66 24" stroke="#fde047" stroke-width="5" fill="none"/></svg>`;
+const deco=()=>`<div class="deco l hidden xl:block"><div class="tet">${branch("#fde047")}${lantern}</div><div class="xm">${pine}${gift}</div></div><div class="deco r hidden xl:block"><div class="tet"><div class="scale-x-[-1]">${branch("#f9a8d4")}</div>${lantern}</div><div class="xm">${gift}${pine}</div></div>`;
+const masTet=`<svg class="tet" viewBox="0 0 90 100" width="84"><path d="M16 40L20 10L40 28ZM74 40L70 10L50 28Z" fill="#fcd34d"/><ellipse cx="45" cy="58" rx="35" ry="31" fill="#fde68a"/><circle cx="33" cy="54" r="4.5" fill="#1f2937"/><circle cx="57" cy="54" r="4.5" fill="#1f2937"/><path d="M40 66Q45 72 50 66" stroke="#92400e" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="22" cy="64" r="5" fill="#fca5a5" opacity=".7"/><circle cx="68" cy="64" r="5" fill="#fca5a5" opacity=".7"/><circle cx="45" cy="20" r="9" fill="#f59e0b" stroke="#b45309" stroke-width="2"/><rect x="42" y="17" width="6" height="6" fill="#fde68a"/><g class="hands"><ellipse cx="29" cy="55" rx="14" ry="10" fill="#fbbf24" stroke="#b45309" stroke-width="1.5"/><ellipse cx="61" cy="55" rx="14" ry="10" fill="#fbbf24" stroke="#b45309" stroke-width="1.5"/></g></svg>`;
+const masXm=`<svg class="xm" viewBox="0 0 90 100" width="84"><circle cx="45" cy="58" r="30" fill="#fde4cf"/><path d="M15 50Q45 6 75 50Z" fill="#dc2626"/><rect x="13" y="46" width="64" height="11" rx="5" fill="#fff"/><circle cx="76" cy="22" r="7" fill="#fff"/><circle cx="34" cy="62" r="3.8" fill="#1f2937"/><circle cx="56" cy="62" r="3.8" fill="#1f2937"/><circle cx="45" cy="68" r="4" fill="#f87171"/><path d="M22 72Q45 100 68 72Q45 80 22 72Z" fill="#fff"/><g class="hands"><ellipse cx="29" cy="62" rx="13" ry="10" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/><ellipse cx="61" cy="62" rx="13" ry="10" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/></g></svg>`;
+const scTet=`<svg class="tet absolute inset-0 w-full h-full" viewBox="0 0 400 480" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="gT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#fb923c"/></linearGradient></defs><rect width="400" height="480" fill="url(#gT)"/><circle cx="250" cy="120" r="48" fill="#fff7ed" opacity=".9"/><path d="M0 370Q100 310 200 360T400 330V480H0Z" fill="#dc2626"/><path d="M0 425Q120 385 240 425T400 405V480H0Z" fill="#991b1b"/><path d="M40 470Q70 380 60 300" stroke="#7c2d12" stroke-width="7" fill="none"/>${[[60,300],[40,340],[82,330],[54,372],[78,270],[30,290]].map(([x,y])=>flw(x,y,"#fde047")).join("")}<g transform="translate(340 0)"><line x1="0" y1="0" x2="0" y2="150" stroke="#92400e" stroke-width="3"/><ellipse cx="0" cy="185" rx="26" ry="32" fill="#dc2626"/><path d="M0 153V217" stroke="#fbbf24" stroke-width="2"/></g><g transform="translate(120 0)"><line x1="0" y1="0" x2="0" y2="80" stroke="#92400e" stroke-width="3"/><ellipse cx="0" cy="110" rx="20" ry="25" fill="#ef4444"/><path d="M0 85V135" stroke="#fbbf24" stroke-width="2"/></g></svg>`;
+const scXm=`<svg class="xm absolute inset-0 w-full h-full" viewBox="0 0 400 480" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="gX" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050d24"/><stop offset="1" stop-color="#1e40af"/></linearGradient></defs><rect width="400" height="480" fill="url(#gX)"/><path d="M300 64a36 36 0 1 0 28 56a30 30 0 1 1 -28 -56z" fill="#fefce8"/>${[[50,60],[120,110],[200,50],[260,160],[350,200],[80,180],[170,150]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${1.5+i%2}" fill="#fff"><animate attributeName="opacity" values="1;.3;1" dur="${2+i%3}s" repeatCount="indefinite"/></circle>`).join("")}<path d="M0 380Q100 330 200 375T400 350V480H0Z" fill="#e0f2fe"/><g transform="translate(30 290) scale(.8)">${pineG}</g><g transform="translate(300 315) scale(.6)">${pineG}</g><path d="M0 430Q120 395 240 430T400 415V480H0Z" fill="#fff"/></svg>`;
+
+function aside(){
+ const gems=LS.map((l,i)=>{const d=l.tasks.filter(done).length;return `<div class="gem ${d==3?"lit":""}" style="opacity:${(.3+.7*d/3).toFixed(2)}" title="Bài ${l.id}: ${d}/3 nhiệm vụ"><span style="filter:hue-rotate(${i*55}deg) saturate(${(.2+.8*d/3).toFixed(2)})">💎</span><small>Bài ${l.id}</small></div>`}).join("");
+ const L=(S.rank||[]).slice(0,3);
+ return `<aside class="hidden lg:grid gap-5 content-start"><div class="card"><h3 class="font-extrabold text-xl mb-3">💎 6 Viên Ngọc Tin Học</h3><div class="grid grid-cols-3 gap-3">${gems}</div><p class="text-sm font-bold opacity-70 mt-3">Hoàn thành nhiệm vụ để ngọc sáng dần!</p></div>
+ <div class="card"><h3 class="font-extrabold text-xl mb-2">🏆 Top 3 xếp hạng</h3>${!S.u?`<p class="font-bold text-sm">Đăng nhập để xem bảng xếp hạng.</p>`:L.length?L.map((r,i)=>`<div class="flex items-center gap-2 py-1.5 font-bold"><span class="text-2xl">${["🥇","🥈","🥉"][i]}</span><span class="flex-1 truncate">${esc(r.name)}</span><span>⭐ ${r.score||0}</span></div>`).join(""):`<p class="font-bold text-sm opacity-70">${S.rank?"Chưa có học sinh nào.":"Đang tải…"}</p>`}<button class="btn !py-2 !text-base w-full mt-3" onclick="A.go('rank')">Xem Top 10</button></div></aside>`;
+}
+
 function chrome(h){
  const g=grp(S.view),dark=document.documentElement.classList.contains("dark");
  const link=([v,t])=>`<button onclick="A.go('${v}')" class="px-4 py-2 rounded-xl font-extrabold ${g==v?"bg-sky-500 text-white":"hover:bg-sky-100 dark:hover:bg-slate-700"}">${t}</button>`;
  const BN=[["home","🏠","Trang chủ"],["lessons","🗺️","Nhiệm vụ"],["games","🎮","Trò chơi"],["teacher","👩‍🏫","Giáo viên"],["account","👤","Tài khoản"]];
- return `<header class="fixed top-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur shadow">
+ return `${deco()}<header class="fixed top-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur shadow">
  <div class="max-w-6xl mx-auto h-16 px-4 flex items-center justify-between gap-2">
   <button onclick="A.go('home')" class="logo flex items-center gap-2 text-2xl font-extrabold text-sky-600 dark:text-sky-300"><span class="text-3xl">🚀</span>Tin học Vui</button>
   <nav class="hidden md:flex gap-1">${NAVD.map(link).join("")}</nav>
   <div class="flex items-center gap-2">
    ${S.role=="student"?`<span class="hidden sm:inline-block px-3 py-1 rounded-full bg-amber-100 dark:bg-amber-900 font-extrabold">⭐ ${score()}</span>`:""}
-   <button onclick="A.theme()" class="w-11 h-11 rounded-full bg-slate-100 dark:bg-slate-700 text-xl" aria-label="Đổi giao diện Sáng/Tối">${dark?"☀️":"🌙"}</button>
+   <button onclick="A.theme()" class="w-11 h-11 rounded-full bg-slate-100 dark:bg-slate-700 text-xl" aria-label="Đổi giao diện Sáng/Tối"><b class="tet">🌙</b><b class="xm">☀️</b></button>
    <button onclick="A.go('account')" class="btn !py-2 !px-4 !text-base bg-orange-500">${S.u?"👤 "+esc(S.name.split(" ").pop()):"Đăng nhập"}</button>
   </div></div></header>
  <main class="max-w-6xl mx-auto px-4 pt-20 md:pt-24 pb-28 md:pb-10">${S.err?`<div class="mb-4 rounded-2xl bg-red-100 text-red-800 px-4 py-3 font-bold">${esc(S.err)}</div>`:""}${h}</main>
@@ -223,15 +252,19 @@ function chrome(h){
 
 function home(){
  const p=pct();
- return `<section class="rounded-[2rem] bg-gradient-to-br from-sky-400 via-blue-500 to-indigo-500 text-white p-6 md:p-10 grid md:grid-cols-2 gap-6 items-center shadow-xl">
-  <div><h1 class="text-4xl md:text-5xl font-extrabold leading-tight">Cùng Bin và robot Tít đi tìm 6 Viên Ngọc Tin Học!</h1>
+ if(S.u&&S.rank==null&&Date.now()-(S.rkT||0)>5000){S.rkT=Date.now();A.rk()}
+ return `<div class="lg:grid lg:grid-cols-[1fr_300px] lg:gap-6"><div>
+ <section class="hero rounded-[2rem] text-white p-6 md:p-10 grid md:grid-cols-2 gap-6 items-center shadow-xl">
+  <div><p class="chip"><span class="tet">🧧 Chúc mừng năm mới – Vạn sự như ý!</span><span class="xm">🎄 Giáng sinh vui vẻ – Merry Christmas!</span></p>
+  <h1 class="text-4xl md:text-5xl font-extrabold leading-tight">Cùng Bin và robot Tít đi tìm 6 Viên Ngọc Tin Học!</h1>
   <p class="mt-3 text-lg md:text-xl opacity-95">Hoàn thành từng nhiệm vụ, trả lời câu hỏi, chơi trò chơi và nhận thật nhiều sao.</p>
   <div class="mt-5"><div class="flex justify-between font-extrabold mb-1"><span>Tiến độ của em</span><span>${p}%</span></div>${bar(p)}</div>
   <div class="mt-5 flex flex-wrap gap-3"><button class="btn bg-orange-500" onclick="A.go('lessons')">🚀 Bắt đầu phiêu lưu</button><button class="btn bg-white/25" onclick="A.go('games')">🎮 Chơi trò chơi</button></div></div>
   <div class="text-center text-[8rem] md:text-[11rem] leading-none select-none">🤖</div></section>
  <h2 class="text-3xl font-extrabold mt-10 mb-4">4 chủ đề khám phá</h2>
- <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">${CD.map(([n,ic,c,ls],i)=>`<button onclick="A.go('lessons')" class="card text-left hover:-translate-y-1 transition"><div class="w-16 h-16 rounded-2xl bg-gradient-to-br ${c} flex items-center justify-center text-4xl shadow">${ic}</div><h3 class="text-xl font-extrabold mt-3">Chủ đề ${i+1}</h3><p class="font-bold">${n}</p><p class="text-sm opacity-70 mt-1">${ls.length} bài học · ${ls.length*3} nhiệm vụ</p></button>`).join("")}</div>
- ${S.u?"":`<div class="card mt-8 flex flex-col md:flex-row items-center justify-between gap-3"><p class="text-lg font-bold">Đăng nhập để lưu tiến độ và điểm sao của em nhé!</p><button class="btn bg-sky-500" onclick="A.go('account')">Đăng nhập / Đăng ký</button></div>`}`;
+ <div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-5">${CD.map(([n,ic,c,ls],i)=>`<button onclick="A.go('lessons')" class="card text-left hover:-translate-y-1 transition"><div class="w-16 h-16 rounded-2xl bg-gradient-to-br ${c} flex items-center justify-center text-4xl shadow">${ic}</div><h3 class="text-xl font-extrabold mt-3">Chủ đề ${i+1}</h3><p class="font-bold">${n}</p><p class="text-sm opacity-70 mt-1">${ls.length} bài học · ${ls.length*3} nhiệm vụ</p></button>`).join("")}</div>
+ ${S.u?"":`<div class="card mt-8 flex flex-col md:flex-row items-center justify-between gap-3"><p class="text-lg font-bold">Đăng nhập để lưu tiến độ và điểm sao của em nhé!</p><button class="btn bg-sky-500" onclick="A.go('account')">Đăng nhập / Đăng ký</button></div>`}
+ </div>${aside()}</div>`;
 }
 
 function lessons(){
@@ -299,7 +332,7 @@ function exam(){
  if(!X)newX();
  if(!X.run&&!X.fin)return subtabs("exam")+`<div class="card text-center max-w-xl mx-auto"><div class="text-7xl">📝</div><h2 class="text-3xl font-extrabold my-2">Thi thử 10 phút</h2><p class="font-bold mb-4">15 câu hỏi ngẫu nhiên từ các bài học, có đồng hồ đếm ngược. Nộp bài là chấm điểm ngay.${S.exam?` Điểm cao nhất của em: ${S.exam.best}/10.`:""}</p><button class="btn bg-orange-500" onclick="A.xstart()">▶ Bắt đầu làm bài</button></div>`;
  if(X.fin)return subtabs("exam")+`<div class="card text-center max-w-xl mx-auto mb-5"><div class="text-7xl">${X.sc>=8?"🏆":X.sc>=5?"🎉":"💪"}</div><h2 class="text-3xl font-extrabold">Điểm: ${X.sc}/10</h2><p class="font-bold my-2">Đúng ${X.ok}/15 câu · Thời gian ${fmt(X.used)}</p><p class="font-bold mb-3">Xem lại từng câu ở bên dưới nhé!</p><div class="flex gap-3 justify-center flex-wrap"><button class="btn bg-orange-500" onclick="A.xstart()">Thi lại</button><button class="btn bg-sky-500" onclick="A.go('rank')">Xem xếp hạng</button></div></div>
- <div class="max-w-2xl mx-auto grid gap-3">${X.qs.map((q,i)=>{const r=X.a[i]==q.a;return `<div class="card !p-4 border-l-8 ${r?"border-emerald-500":"border-red-500"}"><p class="font-extrabold">${r?"✅":"❌"} Câu ${i+1}. ${q.q}</p><p class="font-bold mt-1">Em chọn: ${X.a[i]==null?"(bỏ trống)":q.o[X.a[i]]}${r?""?"":"":" · Đáp án: "+q.o[q.a]}</p><p class="text-sm opacity-80 mt-1">${q.e}</p></div>`}).join("")}</div>`;
+ <div class="max-w-2xl mx-auto grid gap-3">${X.qs.map((q,i)=>{const r=X.a[i]==q.a;return `<div class="card !p-4 border-l-8 ${r?"border-emerald-500":"border-red-500"}"><p class="font-extrabold">${r?"✅":"❌"} Câu ${i+1}. ${q.q}</p><p class="font-bold mt-1">Em chọn: ${X.a[i]==null?"(bỏ trống)":q.o[X.a[i]]}${r?"":" · Đáp án: "+q.o[q.a]}</p><p class="text-sm opacity-80 mt-1">${q.e}</p></div>`}).join("")}</div>`;
  return `<div class="max-w-2xl mx-auto"><div class="sticky top-16 z-20 -mx-4 px-4 py-2 bg-sky-50/95 dark:bg-slate-900/95 flex justify-between items-center"><b id="tm" class="text-2xl">⏱️ ${fmt(X.left)}</b><span class="font-extrabold">Đã làm ${X.a.filter(x=>x!=null).length}/15</span></div>
  ${X.qs.map((q,i)=>`<div class="card !p-4 mb-4"><p class="font-extrabold text-lg mb-3">Câu ${i+1}. ${q.q}</p><div class="grid gap-2 ${q.o.length==2?"grid-cols-2":""}">${q.o.map((o,j)=>`<button onclick="A.xa(${i},${j})" class="opt !py-3 ${X.a[i]==j?"border-sky-500 bg-sky-100 dark:bg-sky-900":"border-sky-200 dark:border-slate-600 bg-white dark:bg-slate-700"}">${q.o.length==2?"":"ABCD"[j]+". "}${o}</button>`).join("")}</div></div>`).join("")}
  <button class="btn bg-emerald-500 w-full" onclick="A.xs()">Nộp bài ✔</button></div>`;
@@ -384,15 +417,25 @@ function teacher(){
 function account(){
  if(S.u)return `<div class="card max-w-xl mx-auto text-center"><div class="text-7xl">${S.role=="teacher"?"👩‍🏫":"🧒"}</div><h2 class="text-2xl font-extrabold mt-2">${esc(S.name)}</h2><p class="font-bold opacity-70">${esc(S.u.email)} · ${S.role=="teacher"?"Giáo viên":"Học sinh"}</p>
   ${S.role=="student"?`<p class="text-xl font-extrabold mt-4">⭐ ${score()} sao · Tiến độ ${pct()}%</p><div class="mt-2">${bar(pct())}</div>`:""}<button class="btn bg-red-500 mt-6" onclick="A.out()">Đăng xuất</button></div>`;
- const reg=S.mode=="reg";
- return `<div class="card max-w-md mx-auto"><h2 class="text-2xl font-extrabold text-center mb-4">${reg?"Tạo tài khoản mới":"Đăng nhập"}</h2>
- <div class="grid gap-3">${reg?`<input id="nm" class="inp" placeholder="Tên của em">`:""}<input id="em" type="email" class="inp" placeholder="Email"><input id="pw" type="password" class="inp" placeholder="Mật khẩu (ít nhất 6 kí tự)">
- ${reg?`<div class="flex gap-3"><label class="flex-1 rounded-2xl border-2 border-sky-200 p-3 font-bold text-center cursor-pointer"><input type="radio" name="role" value="student" checked> 🧒 Học sinh</label><label class="flex-1 rounded-2xl border-2 border-sky-200 p-3 font-bold text-center cursor-pointer"><input type="radio" name="role" value="teacher"> 👩‍🏫 Giáo viên</label></div>`:""}
- ${S.msg?`<p class="rounded-2xl bg-red-100 text-red-800 p-3 font-bold">${esc(S.msg)}</p>`:""}
- <button class="btn bg-sky-500" onclick="A.submit()">${reg?"Đăng ký":"Đăng nhập"}</button>
- <button class="font-extrabold text-sky-600 dark:text-sky-300" onclick="A.mode('${reg?"login":"reg"}')">${reg?"Đã có tài khoản? Đăng nhập":"Chưa có tài khoản? Đăng ký"}</button></div>
- <div class="border-t-2 border-dashed my-4"></div><p class="text-center font-extrabold mb-2">Dành cho giảng viên chấm bài</p>
- <div class="grid gap-3"><button class="btn bg-emerald-500" onclick="A.demo('student')">🧒 Vào nhanh bằng tài khoản Demo Học sinh</button><button class="btn bg-violet-500" onclick="A.demo('teacher')">👩‍🏫 Vào nhanh bằng tài khoản Demo Giáo viên</button></div></div>`;
+ const reg=S.mode=="reg",cn=(p,a,b)=>`<span class="cn ${p}"><b class="tet">${a}</b><b class="xm">${b}</b></span>`;
+ const bc=`<svg viewBox="0 0 40 40" width="30"><rect x="5" y="5" width="30" height="30" rx="4" fill="#16a34a"/><path d="M20 5V35M5 20H35" stroke="#fde68a" stroke-width="2.5"/></svg>`;
+ return `<div class="glass relative max-w-4xl mx-auto rounded-[2rem] overflow-hidden grid md:grid-cols-2">
+ ${cn("tl","🏮","🎁")}${cn("tr",bc,"❄️")}${cn("bl","🌸","🎄")}${cn("br","🏮","🔔")}
+ <div class="relative min-h-[12rem] md:min-h-[34rem] flex flex-col justify-end p-6 text-white">${scTet}${scXm}
+  <div class="relative z-10"><h2 class="text-3xl font-extrabold drop-shadow"><span class="tet">Chúc Mừng Năm Mới</span><span class="xm">Giáng Sinh An Lành</span></h2>
+  <p class="font-bold drop-shadow mb-4"><span class="tet">Vạn sự như ý – học Tin thật vui!</span><span class="xm">Merry Christmas – cùng khám phá Tin học!</span></p>
+  <div class="flex items-center gap-3"><span class="font-extrabold drop-shadow">Ngày</span><button type="button" class="tgl" onclick="A.theme()" aria-label="Chuyển chế độ Ngày / Đêm"><span class="kn"></span><em>☀️</em><em>🌙</em></button><span class="font-extrabold drop-shadow">Đêm</span></div></div></div>
+ <div class="relative p-6 md:p-8 pt-10">
+  <div id="mas" class="mas"><div class="rope"></div>${masTet}${masXm}</div>
+  <h2 class="text-2xl font-extrabold mb-4">${reg?"Tạo tài khoản mới":"Đăng nhập"}</h2>
+  <div class="grid gap-3">${reg?`<input id="nm" class="inp" placeholder="Tên của em">`:""}<input id="em" type="email" class="inp" placeholder="Email">
+  <div class="relative"><input id="pw" type="password" class="inp !pr-14" placeholder="Mật khẩu (ít nhất 6 kí tự)" onfocus="A.mas()" onblur="A.mas()"><button id="eye" type="button" class="eye" onmousedown="event.preventDefault()" onclick="A.eye()" aria-label="Hiện hoặc ẩn mật khẩu">👁️</button></div>
+  ${reg?`<div class="flex gap-3"><label class="flex-1 rounded-2xl border-2 border-sky-200 p-3 font-bold text-center cursor-pointer"><input type="radio" name="role" value="student" checked> 🧒 Học sinh</label><label class="flex-1 rounded-2xl border-2 border-sky-200 p-3 font-bold text-center cursor-pointer"><input type="radio" name="role" value="teacher"> 👩‍🏫 Giáo viên</label></div>`:""}
+  ${S.msg?`<p class="rounded-2xl bg-red-100 text-red-800 p-3 font-bold">${esc(S.msg)}</p>`:""}
+  <button class="btn bg-sky-500" onclick="A.submit()">${reg?"Đăng ký":"Đăng nhập"}</button>
+  <button class="font-extrabold underline" onclick="A.mode('${reg?"login":"reg"}')">${reg?"Đã có tài khoản? Đăng nhập":"Chưa có tài khoản? Đăng ký"}</button></div>
+  <div class="border-t-2 border-dashed my-4"></div><p class="text-center font-extrabold mb-2">Dành cho giảng viên chấm bài</p>
+  <div class="grid gap-3"><button class="btn bg-emerald-500" onclick="A.demo('student')">🧒 Vào nhanh bằng tài khoản Demo Học sinh</button><button class="btn bg-violet-500" onclick="A.demo('teacher')">👩‍🏫 Vào nhanh bằng tài khoản Demo Giáo viên</button></div></div></div>`;
 }
 
 function render(){
@@ -403,6 +446,8 @@ function render(){
  tickX();
 }
 try{if(localStorage.getItem("dark")=="1")document.documentElement.classList.add("dark")}catch(e){}
+document.documentElement.dataset.theme=document.documentElement.classList.contains("dark")?"xmas":"tet";
+fx();
 render();
 </script>
 </body>
