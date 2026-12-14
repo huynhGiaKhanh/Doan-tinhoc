@@ -1,1 +1,27 @@
-
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quản trị – Tin học Vui</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class'}</script>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style type="text/tailwindcss">
+body{font-family:'Nunito',system-ui,sans-serif}
+h1,h2,h3,.logo{font-family:'Baloo 2','Nunito',sans-serif}
+.btn{@apply px-6 py-3 rounded-2xl font-extrabold text-white text-lg shadow-md active:scale-95 transition min-h-[44px] inline-flex items-center justify-center gap-2 disabled:opacity-50}
+.card{@apply rounded-3xl bg-white dark:bg-slate-800 shadow-lg p-5}
+.bar{@apply h-3 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden}
+.fill{@apply h-full rounded-full bg-gradient-to-r from-amber-400 to-emerald-500 transition-all duration-700}
+.inp{@apply w-full rounded-2xl border-2 border-sky-200 dark:border-slate-600 bg-white dark:bg-slate-900 px-4 py-2.5 text-base outline-none focus:border-sky-500}
+.opt{@apply w-full text-left rounded-2xl border-2 px-5 py-3 text-lg font-bold min-h-[52px] transition active:scale-[.98] bg-white dark:bg-slate-700}
+.tag{@apply px-2 py-0.5 rounded-full text-xs font-extrabold}
+</style>
+<link rel="stylesheet" href="theme.css">
+</head>
+<body class="bg-sky-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 min-h-screen">
+<div id="adminRoot"><p class="p-10 text-center font-bold">⏳ Đang kiểm tra quyền truy cập…</p></div>
+<script type="module" src="admin.js"></script>
+</body>
+</html>
