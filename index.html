@@ -30,6 +30,7 @@ import {getFirestore,doc,getDoc,setDoc,onSnapshot,collection,query,where,getDocs
 
 const app=initializeApp({apiKey:"AIzaSyBX8fB7JbNJyA11G0YsQdIoUw75MfQ2G6I",authDomain:"doanmonhoc-67edc.firebaseapp.com",projectId:"doanmonhoc-67edc",storageBucket:"doanmonhoc-67edc.firebasestorage.app",messagingSenderId:"426208496006",appId:"1:426208496006:web:c9702fc2c845773fab4407"});
 const auth=getAuth(app),db=getFirestore(app);
+const ADMIN="huynhgiakhanh493@gmail.com",DEMO_T="giaovien.demo@tinhoc.vn",mail=e=>String(e||"").toLowerCase();
 
 /* ===== DỮ LIỆU NỘI DUNG ===== */
 const TF=(q,t,e)=>({q,o:["Đúng","Sai"],a:t?0:1,e});
@@ -61,12 +62,12 @@ const LS=[
  {n:"Cổng điều kiện",qs:[Q("Câu Nếu trời mưa thì mang ô là kiểu lệnh nào?",["Lệnh lặp","Lệnh điều kiện","Lệnh tắt máy","Lệnh vẽ"],1,"Câu Nếu... thì... là lệnh điều kiện."),TF("Với lệnh Nếu gặp cổng đỏ thì dừng lại, robot sẽ dừng khi gặp cổng màu xanh.",false,"Robot chỉ dừng khi gặp cổng đỏ.")]},
  {n:"Gặp mèo Scratch",qs:[Q("Scratch là gì?",["Máy in","Phần mềm nghe nhạc","Một loại thư mục","Phần mềm giúp em lập trình bằng cách ghép các khối lệnh"],3,"Trong Scratch, em ghép các khối lệnh để nhân vật làm việc em muốn."),Q("Trong Scratch, chú mèo biết nhảy múa là gì?",["Sân khấu","Khối lệnh","Nhân vật (sprite)","Âm thanh"],2,"Nhân vật trong Scratch gọi là sprite.")]}]}];
 const TASKS=[];LS.forEach(l=>l.tasks.forEach((t,i)=>{t.id=l.id+"."+(i+1);t.l=l;TASKS.push(t)}));
-const N0=LS.length,HID=new Set(),HG=new Set(),CG=[],EXQ=[];
+const N0=LS.length,HID=new Set(),HG=new Set(),LK=new Set(),CG=[],EXQ=[];
 const rebuild=()=>{TASKS.length=0;LS.forEach(l=>l.tasks.forEach((t,i)=>{t.id=l.id+"."+(i+1);t.l=l;if(!HID.has(l.id))TASKS.push(t)}))};
 async function loadContent(){try{
  const [a,b,c]=await Promise.all(["lessons","exams","custom_games"].map(n=>getDocs(collection(db,n))));
- HID.clear();HG.clear();CG.length=0;EXQ.length=0;LS.length=N0;
- a.docs.map(d=>d.data()).sort((x,y)=>x.id-y.id).forEach(d=>{if(d.builtin){if(d.hidden)HID.add(d.id)}else if(d.status!="draft"&&!d.hidden&&d.tasks?.length)LS.push({id:d.id,t:d.t,ic:d.ic||"📘",c:d.c||"from-sky-400 to-blue-500",v:d.v||"",s:d.s||"",tasks:d.tasks})});
+ HID.clear();HG.clear();LK.clear();CG.length=0;EXQ.length=0;LS.length=N0;
+ a.docs.map(d=>d.data()).sort((x,y)=>x.id-y.id).forEach(d=>{if(d.locked===true)LK.add(d.id);if(d.builtin){if(d.hidden)HID.add(d.id)}else if(d.status!="draft"&&!d.hidden&&d.tasks?.length)LS.push({id:d.id,t:d.t,ic:d.ic||"📘",c:d.c||"from-sky-400 to-blue-500",v:d.v||"",s:d.s||"",tasks:d.tasks})});
  b.docs.forEach(d=>{const x=d.data();if(x.status!="draft"&&!x.hidden)EXQ.push(...(x.qs||[]))});
  c.docs.forEach(d=>{const x=d.data();if(x.builtin){if(x.hidden)HG.add(x.key)}else if(x.status!="draft"&&!x.hidden)CG.push({...x,id:d.id})});
  rebuild();if(S.view!="cg")render()}catch(e){console.warn("loadContent",e)}}
@@ -86,7 +87,8 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const done=t=>!!S.prog[t.id];
-const open=t=>{const i=TASKS.indexOf(t);return S.role==="teacher"||i==0||done(TASKS[i-1])};
+const isLK=id=>LK.has(id)&&S.role!=="teacher";
+const open=t=>{if(isLK(t.l.id))return false;const i=TASKS.indexOf(t);return S.role==="teacher"||i==0||done(TASKS[i-1])};
 const pct=()=>Math.round(TASKS.filter(done).length/TASKS.length*100);
 const score=()=>Object.values(S.prog).reduce((a,p)=>a+p.c,0)+Object.values(S.games).reduce((a,b)=>a+b,0);
 const stars=n=>"⭐".repeat(n);
@@ -112,6 +114,7 @@ async function save(){
 async function load(u){
  S.u=u;const d=await getDoc(doc(db,"users",u.uid));const x=d.exists()?d.data():{};
  S.name=x.name||u.email;S.role=x.role||"student";S.prog=x.prog||{};S.games=x.games||{};S.exam=x.exam||null;S.certDate=x.certDate||null;
+ if(mail(u.email)===ADMIN&&S.role!=="teacher"){S.role="teacher";setDoc(doc(db,"users",u.uid),{role:"teacher"},{merge:true}).catch(()=>{})}
  if(S.role==="teacher")listen();
  S.classId=x.classId||null;S.className=x.className||"";listenAnn();
 }
@@ -126,7 +129,7 @@ onAuthStateChanged(auth,async u=>{
 async function authIn(email,pw,name,role,reg){
  S.busy=true;
  try{
-  if(reg){const c=await createUserWithEmailAndPassword(auth,email,pw);await setDoc(doc(db,"users",c.user.uid),{name,role,email,prog:{},games:{},score:0,pct:0,updatedAt:Date.now()});await load(c.user)}
+  if(reg){const c=await createUserWithEmailAndPassword(auth,email,pw);const r0=mail(email)===ADMIN||mail(email)===DEMO_T?"teacher":role==="teacher"?"pending_teacher":role;await setDoc(doc(db,"users",c.user.uid),{name,role:r0,email,prog:{},games:{},score:0,pct:0,updatedAt:Date.now()});await load(c.user)}
   else{const c=await signInWithEmailAndPassword(auth,email,pw);await load(c.user)}
  }finally{S.busy=false}
 }
@@ -158,10 +161,10 @@ bell(){S.bell=!S.bell;if(S.bell){const m=mine().map(a=>a.id);S.fresh=m.filter(i=
    const d=s.docs[0];await setDoc(doc(db,"users",S.u.uid),{classId:d.id,className:d.data().name},{merge:true});S.classId=d.id;S.className=d.data().name;S.cmsg="🎉 Em đã vào lớp "+S.className+"!"}catch(e){S.cmsg="Lỗi: "+e.code}render()},
  cg(id){S.cgid=id;S.view="cg";render();scrollTo(0,0)},
  go(v){clearInterval(TM);M&&clearInterval(M.id);S.view=v;S.lid=null;S.quiz=null;
-  if(v=="g1")newG1();if(v=="g2")newG2();if(v=="g3")newG3(S.role=="teacher"?0:Math.min(S.games.g3||0,2));if(v=="g4")newG4();if(v=="exam")newX();if(v=="rank"){S.rank=null;A.rk()}
+  if(v=="g1")newG1();if(v=="g2")newG2();if(v=="g3")newG3(S.role=="teacher"?0:Math.min(S.games.g3||0,2));if(v=="g4")newG4();if(v=="exam")newX();if(v=="rank"){S.rank=null;A.rk()}if(v=="lessons")loadContent();
   render();scrollTo(0,0)},
- lesson(id){S.lid=id;S.view="lesson";render();scrollTo(0,0)},
- start(id){const t=TASKS.find(x=>x.id==id);S.quiz={t,qi:0,c:0,sel:null,fin:false};S.view="quiz";render();scrollTo(0,0)},
+ lesson(id){if(isLK(id))return;S.lid=id;S.view="lesson";render();scrollTo(0,0)},
+ start(id){const t=TASKS.find(x=>x.id==id);if(!t||isLK(t.l.id))return;S.quiz={t,qi:0,c:0,sel:null,fin:false};S.view="quiz";render();scrollTo(0,0)},
  ans(i){const q=S.quiz;if(q.sel!=null)return;q.sel=i;if(q.t.qs[q.qi].a==i)q.c++;render()},
  next(){const q=S.quiz;q.qi++;q.sel=null;
   if(q.qi>=q.t.qs.length){q.fin=true;const old=S.prog[q.t.id];if(!old||old.c<q.c)S.prog[q.t.id]={c:q.c,n:q.t.qs.length};save()}
@@ -174,7 +177,7 @@ bell(){S.bell=!S.bell;if(S.bell){const m=mine().map(a=>a.id);S.fresh=m.filter(i=
   const v=id=>($("#"+id)?.value||"").trim(),reg=S.mode=="reg";
   const role=document.querySelector("input[name=role]:checked")?.value||"student";
   if(!v("em")||!v("pw")||(reg&&!v("nm"))){S.msg="Em hãy điền đủ thông tin nhé.";return render()}
-  try{await authIn(v("em"),v("pw"),v("nm"),role,reg);S.msg="";S.view="home"}catch(e){S.msg=ERR[e.code]||("Lỗi: "+e.code)}
+  try{await authIn(v("em"),v("pw"),v("nm"),role,reg);S.msg="";S.view=S.role==="pending_teacher"?"account":"home"}catch(e){S.msg=ERR[e.code]||("Lỗi: "+e.code)}
   render()},
  async demo(role){
   const st=role=="student",e=st?"hocsinh.demo@tinhoc.vn":"giaovien.demo@tinhoc.vn",n=st?"Bé Demo":"Cô giáo Demo";
@@ -270,7 +273,7 @@ function chrome(h){
    <button onclick="A.theme()" class="w-11 h-11 rounded-full bg-slate-100 dark:bg-slate-700 text-xl" aria-label="Đổi giao diện Sáng/Tối"><b class="tet">🌙</b><b class="xm">☀️</b></button>
    <button onclick="A.go('account')" class="btn !py-2 !px-4 !text-base bg-orange-500">${S.u?"👤 "+esc(S.name.split(" ").pop()):"Đăng nhập"}</button>
   </div></div></header>${S.bell?bellPanel():""}
- <main class="max-w-6xl mx-auto px-4 pt-20 md:pt-24 pb-28 md:pb-10">${S.err?`<div class="mb-4 rounded-2xl bg-red-100 text-red-800 px-4 py-3 font-bold">${esc(S.err)}</div>`:""}${h}</main>
+ <main class="max-w-6xl mx-auto px-4 pt-20 md:pt-24 pb-28 md:pb-10">${S.role==="pending_teacher"?`<div class="mb-4 rounded-2xl bg-amber-100 text-amber-900 px-4 py-3 font-bold">⏳ Tài khoản giáo viên đang chờ Admin duyệt. Sau khi được duyệt, hãy tải lại trang để dùng Trang Quản trị.</div>`:""}${S.err?`<div class="mb-4 rounded-2xl bg-red-100 text-red-800 px-4 py-3 font-bold">${esc(S.err)}</div>`:""}${h}</main>
  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 grid grid-cols-5 bg-white dark:bg-slate-900 border-t shadow-[0_-4px_16px_rgba(0,0,0,.1)] pb-[env(safe-area-inset-bottom)]">
   ${BN.map(([v,i,t])=>`<button onclick="A.go('${v}')" class="py-2 flex flex-col items-center text-xs font-extrabold ${g==v?"text-sky-600 dark:text-sky-300":"text-slate-500"}"><span class="text-2xl ${g==v?"scale-110":""}">${i}</span>${t}</button>`).join("")}</nav>`;
 }
@@ -294,15 +297,16 @@ function home(){
 
 function lessons(){
  return subtabs("lessons")+`<h1 class="text-3xl md:text-4xl font-extrabold mb-1">🗺️ Kho bài học</h1><p class="mb-5 font-bold opacity-80">Hoàn thành nhiệm vụ trước để mở khóa nhiệm vụ sau. Tiến độ: ${pct()}%</p><div class="mb-6">${bar(pct())}</div>${S.role=="student"&&pct()>=80?`<button class="btn bg-amber-500 mb-5" onclick="A.go('cert')">🎓 Xem Giấy chứng nhận</button>`:""}
- <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">${LS.filter(l=>!HID.has(l.id)).map(l=>{const d=l.tasks.filter(done).length,lock=!open(l.tasks[0]);
+ <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">${LS.filter(l=>!HID.has(l.id)).map(l=>{const d=l.tasks.filter(done).length,lk=isLK(l.id),lock=lk||!open(l.tasks[0]);
   const cd=CD.findIndex(c=>c[3].includes(l.id))+1;
   return `<button ${lock?"disabled":""} onclick="A.lesson(${l.id})" class="card p-0 overflow-hidden text-left ${lock?"opacity-60":"hover:-translate-y-1 transition"}">
   <div class="bg-gradient-to-br ${l.c} h-32 flex items-center justify-center text-7xl">${lock?"🔒":l.ic}</div>
-  <div class="p-5"><p class="text-sm font-bold opacity-70">Chủ đề ${cd}</p><h3 class="text-xl font-extrabold">Bài ${l.id}: ${l.t}</h3><div class="mt-3">${bar(Math.round(d/3*100))}</div><p class="text-sm font-bold mt-1">${d}/3 nhiệm vụ ${d==3?"✅":""}</p></div></button>`}).join("")}</div>`;
+  <div class="p-5"><p class="text-sm font-bold opacity-70">Chủ đề ${cd}</p><h3 class="text-xl font-extrabold">Bài ${l.id}: ${l.t}</h3><div class="mt-3">${bar(Math.round(d/3*100))}</div><p class="text-sm font-bold mt-1">${d}/3 nhiệm vụ ${d==3?"✅":""}</p>${lk?`<p class="text-sm font-extrabold text-orange-600 mt-1">🔒 Giáo viên chưa mở khóa bài này</p>`:""}</div></button>`}).join("")}</div>`;
 }
 
 function lesson(){
  const l=LS.find(x=>x.id==S.lid);
+ if(isLK(l.id))return `<div class="card text-center max-w-xl mx-auto"><div class="text-7xl">🔒</div><p class="text-xl font-extrabold my-3">🔒 Giáo viên chưa mở khóa bài này</p><button class="btn bg-sky-500" onclick="A.go('lessons')">◀ Kho bài học</button></div>`;
  return `<button class="font-extrabold text-sky-600 dark:text-sky-300 mb-3" onclick="A.go('lessons')">◀ Kho bài học</button>
  <div class="grid lg:grid-cols-5 gap-6"><div class="lg:col-span-3 space-y-4">
   <div class="rounded-3xl bg-gradient-to-br ${l.c} text-white p-6 flex items-center gap-4"><span class="text-6xl">${l.ic}</span><div><h1 class="text-2xl md:text-3xl font-extrabold">Bài ${l.id}: ${l.t}</h1><p class="opacity-95">${l.s}</p></div></div>
@@ -440,7 +444,7 @@ function teacher(){
 }
 
 function account(){
- if(S.u)return `<div class="card max-w-xl mx-auto text-center"><div class="text-7xl">${S.role=="teacher"?"👩‍🏫":"🧒"}</div><h2 class="text-2xl font-extrabold mt-2">${esc(S.name)}</h2><p class="font-bold opacity-70">${esc(S.u.email)} · ${S.role=="teacher"?"Giáo viên":"Học sinh"}</p>
+ if(S.u)return `<div class="card max-w-xl mx-auto text-center"><div class="text-7xl">${S.role=="teacher"?"👩‍🏫":"🧒"}</div><h2 class="text-2xl font-extrabold mt-2">${esc(S.name)}</h2><p class="font-bold opacity-70">${esc(S.u.email)} · ${S.role=="teacher"?"Giáo viên":S.role=="pending_teacher"?"Giáo viên (chờ Admin duyệt)":"Học sinh"}</p>
   ${S.role=="student"?`<p class="text-xl font-extrabold mt-4">⭐ ${score()} sao · Tiến độ ${pct()}%</p><div class="mt-2">${bar(pct())}</div>`:""}${S.role=="student"?`<div class="mt-5 text-left"><p class="font-extrabold mb-2">🏫 Lớp: ${S.className?esc(S.className):"chưa vào lớp"}</p><div class="flex gap-2"><input id="cc" class="inp uppercase" placeholder="Nhập Mã lớp (VD: TIN3A)"><button class="btn bg-emerald-500" onclick="A.join()">Vào lớp</button></div>${S.cmsg?`<p class="font-bold mt-2">${esc(S.cmsg)}</p>`:""}</div>`:""}<button class="btn bg-red-500 mt-6" onclick="A.out()">Đăng xuất</button></div>`;
  const reg=S.mode=="reg",cn=(p,a,b)=>`<span class="cn ${p}"><b class="tet">${a}</b><b class="xm">${b}</b></span>`;
  const bc=`<svg viewBox="0 0 40 40" width="30"><rect x="5" y="5" width="30" height="30" rx="4" fill="#16a34a"/><path d="M20 5V35M5 20H35" stroke="#fde68a" stroke-width="2.5"/></svg>`;
