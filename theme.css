@@ -36,9 +36,12 @@ html.dark .hero::before{content:"";position:absolute;inset:0;background-image:ra
 .chip{display:inline-block;background:#ffffff30;border:1px solid #ffffff66;border-radius:999px;padding:.25rem .9rem;font-weight:800;margin-bottom:.6rem}
 
 /* Trang trí hai bên lề (PC) */
-.deco{position:fixed;top:5rem;bottom:0;width:clamp(60px,7vw,160px);z-index:0;pointer-events:none;overflow:hidden}
+.deco{position:fixed;top:4.5rem;bottom:1rem;width:clamp(60px,7vw,160px);z-index:0;pointer-events:none;overflow:hidden;flex-direction:column;justify-content:space-between}
 .deco.l{left:.5rem}
 .deco.r{right:.5rem}
+.dz{display:flex;flex-direction:column;justify-content:space-between;align-items:center;width:100%;height:100%}
+.dzs{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4rem;width:100%;min-height:0}
+.dzs svg{max-height:100%}
 .sway{transform-origin:top center;animation:sway 4s ease-in-out infinite}
 @keyframes sway{50%{transform:rotate(5deg)}}
 
@@ -64,15 +67,18 @@ html.dark .tgl .kn{transform:translateX(42px)}
 .eye{position:absolute;right:.5rem;top:50%;transform:translateY(-50%);width:44px;height:44px;font-size:1.4rem}
 
 /* Nhân vật thả dây / che mắt */
-.mas{position:absolute;top:0;right:2.2rem;z-index:5;display:flex;flex-direction:column;align-items:center;transform:translateY(-84px);transition:transform .6s cubic-bezier(.3,1.4,.5,1);pointer-events:none}
+.mas{position:absolute;top:0;right:3.8rem;z-index:5;display:flex;flex-direction:column;align-items:center;transform:translateY(-96px);transition:transform .55s cubic-bezier(0.34,1.56,0.64,1);pointer-events:none}
 .mas.m-down{transform:translateY(0)}
 .mas .rope{width:3px;height:36px;background:#92400e}
-.mas .hands{transform:translateY(36px);transition:transform .35s}
+.mas .hands{transform:translateY(36px);transition:transform .3s ease}
 .mas.m-cover .hands{transform:translateY(0)}
 
 /* 6 Viên Ngọc + Top 3 */
-.gem{text-align:center;font-weight:800;transition:all .6s}
-.gem span{display:block;font-size:2.4rem}
+.gem{text-align:center;font-weight:800;transition:filter .6s}
+.gem small{display:block;font-size:.75rem;margin-top:.15rem}
 .gem.lit{filter:drop-shadow(0 0 8px #fde047)}
+
+/* Chữ kẹo gậy Noel (tiêu đề đăng nhập ban đêm) */
+.cane{display:inline-block;line-height:1.15;background:repeating-linear-gradient(-45deg,#ef4444 0 8px,#ffffff 8px 16px);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 1.5px #0f172a) drop-shadow(0 0 1.5px #0f172a) drop-shadow(0 0 1.5px #0f172a) drop-shadow(0 3px 4px #000c)}
 
 @media (prefers-reduced-motion:reduce){#fx{display:none}.sway,.cn,.hero::before{animation:none}}
