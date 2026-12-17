@@ -287,6 +287,59 @@ function aside(){
  <div class="card"><h3 class="font-extrabold text-xl mb-2">🏆 Top 3 xếp hạng</h3>${!S.u?`<p class="font-bold text-sm">Đăng nhập để xem bảng xếp hạng.</p>`:L.length?L.map((r,i)=>`<div class="flex items-center gap-2 py-1.5 font-bold"><span class="text-2xl">${["🥇","🥈","🥉"][i]}</span><span class="flex-1 truncate">${esc(r.name)}</span><span>⭐ ${r.score||0}</span></div>`).join(""):`<p class="font-bold text-sm opacity-70">${S.rank?"Chưa có học sinh nào.":"Đang tải…"}</p>`}<button class="btn !py-2 !text-base w-full mt-3" onclick="A.go('rank')">Xem Top 10</button></div></aside>`;
 }
 
+/* ===== ROBOT TÍT: mắt nhìn theo con trỏ + bong bóng thoại ===== */
+let TIT={i:0,t:0,f:0,raf:0,look:null};
+const titBuoi=()=>{const h=new Date().getHours();return h<11?"sáng":h<13?"trưa":h<18?"chiều":"tối"};
+function titLines(){
+ const nm=(S.name||"").split(" ").pop()||"";
+ if(!S.u)return["Chào bạn mới! Mình là Tít 🤖. Đăng nhập để giữ sao và mở viên ngọc nhé!","Đăng nhập rồi, Tít sẽ nhớ tiến độ học của bạn đó!","Bấm “Bắt đầu phiêu lưu” để cùng Tít khám phá nào!"];
+ if(S.role==="teacher")return["Chào thầy/cô"+(nm?" "+nm:"")+"! Thầy/cô vào Trang Quản trị để thêm bài và xếp lớp cho các em nhé!","Thầy/cô thử AI Studio nhé: tạo bài học, đề kiểm tra, trò chơi chỉ trong vài phút!","Mở khóa bài mới xong, nhớ bấm thông báo cho cả lớp nha!"];
+ if(S.role==="pending_teacher")return["Tài khoản giáo viên của bạn đang chờ Admin duyệt. Đợi một chút nhé!"];
+ const vis=LS.filter(l=>!HID.has(l.id)),open=vis.filter(l=>!isLK(l.id));
+ const todo=open.map(l=>({l,n:l.tasks.filter(t=>!done(t)).length})).filter(x=>x.n>0);
+ if(todo.length){
+  const R=todo.slice(0,3).map(({l,n})=>"Bài "+l.id+" – "+l.t+" vẫn còn "+n+" nhiệm vụ chưa xong nè, mình làm nốt nhé!");
+  const NM={g1:"Kho Báu Biểu Tượng",g2:"Xếp Đúng Các Bước",g3:"Robot Vượt Mê Cung",g4:"Góc Luyện Gõ Phím"};
+  const un=Object.keys(NM).filter(k=>!HG.has(k)&&!S.games[k]);
+  if(un.length)R.push("Mini-game “"+NM[un[0]]+"” bạn chưa chơi đó, vào chơi kiếm thêm sao nhé!");
+  let seen=[];try{seen=JSON.parse(localStorage.getItem("tit_cg_"+S.u.uid)||"[]")}catch(e){}
+  const ng=CG.find(g=>!seen.includes(g.id));
+  if(ng)R.push("Có trò chơi mới “"+ng.t+"” nè, vào chơi thử nhé!");
+  if(!S.exam)R.push("Bạn thử làm bài Thi thử 10 phút chưa? Luyện tập một chút cho quen nhé!");
+  else if((S.exam.best||0)<8)R.push("Điểm Thi thử cao nhất của bạn là "+S.exam.best+"/10. Thử lại để đạt 8 điểm nhé!");
+  const p=pct();
+  R.push(p>=80?"Chúc mừng! Bạn đã đạt "+p+"% – vào tab Huy hiệu để xem Giấy chứng nhận nhé! 🎓":"Còn "+(80-p)+"% nữa là mở được Giấy chứng nhận rồi, cố lên!");
+  let nb=0;try{nb=BADGES.filter(b=>!b.ok()).length}catch(e){}
+  if(nb)R.push("Bạn còn "+nb+" huy hiệu chưa mở. Cùng sưu tầm nào!");
+  return R}
+ const B=titBuoi();
+ const R=["Chào buổi "+B+(nm?" "+nm:"")+"! Bạn học giỏi quá, xong hết nhiệm vụ rồi luôn! 🌟"];
+ if(!open.length)R.push("Hiện chưa có bài nào được mở. Khi nào cô mở bài mới, Tít sẽ báo bạn ngay nha!");
+ R.push("Ngày hôm nay của bạn thế nào rồi?","Hôm nay trời đẹp nhỉ! Ra cửa sổ hít thở không khí trong lành nhé!","Tớ thích trồng cây lắm, bạn có thích trồng cây không?","Cuối tuần bạn có thích đi câu cá không? Tớ thích ngồi chờ cá cắn câu lắm!","Học giỏi rồi nhớ uống nước và cho mắt nghỉ ngơi nhé!","Khi nào cô mở bài mới, Tít sẽ báo bạn ngay nha!","Bạn có món ăn yêu thích không? Tớ thì thích… sạc pin đầy! 🔋","Tớ đang tập hát đó. Bạn thích nghe bài hát nào nhất?","Bạn nuôi thú cưng chưa? Tớ muốn có một chú mèo máy nhỏ!","Nhớ vươn vai một chút nhé, ngồi lâu mỏi lưng lắm đó!","Màu nào là màu bạn thích nhất? Tớ thích màu xanh dương như đôi mắt của mình!");
+ return R}
+function titLook(e){
+ if(e&&e.clientX!=null)TIT.look={x:e.clientX,y:e.clientY};
+ if(!TIT.look||TIT.raf)return;
+ TIT.raf=requestAnimationFrame(()=>{TIT.raf=0;const s=$("#titBot");if(!s||!TIT.look)return;
+  const r=s.getBoundingClientRect(),dx=TIT.look.x-(r.left+r.width/2),dy=TIT.look.y-(r.top+r.height*.52),d=Math.hypot(dx,dy)||1,k=Math.min(1,d/160)*7;
+  const tf="translate("+(dx/d*k).toFixed(2)+"px,"+(dy/d*k).toFixed(2)+"px)";
+  s.querySelectorAll(".tit-eye").forEach(g=>g.style.transform=tf)})}
+addEventListener("pointermove",titLook,{passive:true});
+addEventListener("pointerdown",titLook,{passive:true});
+function titNext(manual){
+ const L=titLines(),b=$("#titSay");if(!b)return;
+ TIT.i=(TIT.i+1)%L.length;
+ if(manual){clearInterval(TIT.t);TIT.t=setInterval(()=>titNext(false),15000)}
+ b.classList.add("out");clearTimeout(TIT.f);
+ TIT.f=setTimeout(()=>{const t=$("#titTxt");if(t)t.textContent=L[TIT.i%L.length];const b2=$("#titSay");if(b2)b2.classList.remove("out")},260)}
+window.titNext=titNext;
+function titTick(){
+ if(S.view=="cg"&&S.cgid&&S.u){try{const k="tit_cg_"+S.u.uid,a=JSON.parse(localStorage.getItem(k)||"[]");if(!a.includes(S.cgid)){a.push(S.cgid);localStorage.setItem(k,JSON.stringify(a))}}catch(e){}}
+ clearInterval(TIT.t);
+ const t=$("#titTxt");if(!t)return;
+ const L=titLines();t.textContent=L[TIT.i%L.length];
+ TIT.t=setInterval(()=>titNext(false),15000);titLook()}
+
 /* ===== FOOTER + HƯỚNG DẪN NHANH + ĂN MỪNG ===== */
 const FOOT={sv:"Huỳnh Gia Khánh",gv:"Nguyễn Thị Thanh Thảo"};
 let RV;
@@ -329,7 +382,7 @@ function home(){
   <p class="mt-3 text-lg md:text-xl opacity-95">Hoàn thành từng nhiệm vụ, trả lời câu hỏi, chơi trò chơi và nhận thật nhiều sao.</p>
   <div class="mt-5"><div class="flex justify-between font-extrabold mb-1"><span>Tiến độ của em</span><span>${p}%</span></div>${bar(p)}</div>
   <div class="mt-5 flex flex-wrap gap-3"><button class="btn bg-orange-500" onclick="A.go('lessons')">🚀 Bắt đầu phiêu lưu</button><button class="btn bg-white/25" onclick="A.go('games')">🎮 Chơi trò chơi</button></div></div>
-  <div class="bot text-center text-[8rem] md:text-[11rem] leading-none select-none">🤖</div></section>
+  <div class="flex flex-col items-center select-none"><div id="titSay" class="say" role="status" aria-live="polite" onclick="titNext(true)"><span id="titTxt"></span></div><svg id="titBot" class="bot w-40 md:w-56" viewBox="0 0 200 200" role="button" aria-label="Robot Tít – bấm để nghe câu khác" onclick="titNext(true)"><defs><linearGradient id="titG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8fafc"/><stop offset="1" stop-color="#cbd5e1"/></linearGradient></defs><path d="M100 36V16" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/><circle cx="100" cy="11" r="7" fill="#f472b6"/><rect x="12" y="84" width="20" height="44" rx="10" fill="#f472b6"/><rect x="168" y="84" width="20" height="44" rx="10" fill="#f472b6"/><rect x="26" y="36" width="148" height="134" rx="44" fill="url(#titG)" stroke="#94a3b8" stroke-width="3"/><rect x="44" y="62" width="112" height="84" rx="30" fill="#0f172a"/><path d="M58 80Q60 70 76 70" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none" opacity=".25"/><circle cx="62" cy="126" r="6" fill="#f472b6" opacity=".6"/><circle cx="138" cy="126" r="6" fill="#f472b6" opacity=".6"/><path d="M88 128Q100 138 112 128" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" fill="none"/><g class="tit-eye"><g class="tit-blink"><circle cx="78" cy="100" r="14" fill="#38bdf8"/><circle cx="78" cy="100" r="14" fill="none" stroke="#bae6fd" stroke-width="2" opacity=".6"/><circle cx="73" cy="95" r="4.5" fill="#fff"/></g></g><g class="tit-eye"><g class="tit-blink"><circle cx="122" cy="100" r="14" fill="#38bdf8"/><circle cx="122" cy="100" r="14" fill="none" stroke="#bae6fd" stroke-width="2" opacity=".6"/><circle cx="117" cy="95" r="4.5" fill="#fff"/></g></g><circle cx="80" cy="158" r="4" fill="#fbbf24"/><circle cx="100" cy="158" r="4" fill="#4ade80"/><circle cx="120" cy="158" r="4" fill="#38bdf8"/></svg></div></section>
  <h2 class="text-3xl font-extrabold mt-10 mb-4">4 chủ đề khám phá</h2>
  <div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-5">${CD.map(([n,ic,c,ls],i)=>`<button onclick="A.go('lessons')" class="card text-left hover:-translate-y-1 transition"><div class="w-16 h-16 rounded-2xl bg-gradient-to-br ${c} flex items-center justify-center text-4xl shadow">${ic}</div><h3 class="text-xl font-extrabold mt-3">Chủ đề ${i+1}</h3><p class="font-bold">${n}</p><p class="text-sm opacity-70 mt-1">${ls.length} bài học · ${ls.length*3} nhiệm vụ</p></button>`).join("")}</div>
  ${S.u?"":`<div class="card mt-8 flex flex-col md:flex-row items-center justify-between gap-3"><p class="text-lg font-bold">Đăng nhập để lưu tiến độ và điểm sao của em nhé!</p><button class="btn bg-sky-500" onclick="A.go('account')">Đăng nhập / Đăng ký</button></div>`}
@@ -516,6 +569,7 @@ function render(){
  if(S.view=="teacher"&&S.role=="teacher")drawChart();
  if(S.view=="g4"&&!T.fin)$("#ti")?.focus();
  tickX();
+ titTick();
 }
 try{if(localStorage.getItem("dark")=="1")document.documentElement.classList.add("dark")}catch(e){}
 document.documentElement.dataset.theme=document.documentElement.classList.contains("dark")?"xmas":"tet";
