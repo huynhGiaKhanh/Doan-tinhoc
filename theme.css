@@ -113,3 +113,15 @@ html.dark .hlp{background:#16305a}
 @keyframes cfall{to{transform:translate3d(var(--dx),108vh,0) rotate(var(--r))}}
 
 @media (prefers-reduced-motion:reduce){#app.enter main .card,#app.enter main .hero,.bot,.gem.lit,.gem.lit::after{animation:none}.cf{display:none}}
+
+/* ===== ROBOT TÍT: bong bóng thoại + mắt ===== */
+.say{position:relative;max-width:17rem;min-height:3.4rem;margin-bottom:1.1rem;padding:.65rem .95rem;border-radius:1.25rem;background:#fff;color:#1e293b;border:3px solid #fde047;font-weight:800;font-size:.95rem;line-height:1.35;text-align:center;cursor:pointer;box-shadow:0 6px 18px #0004;transition:opacity .28s ease,transform .28s ease}
+.say::after{content:"";position:absolute;left:50%;bottom:-11px;width:18px;height:18px;background:#fff;border-right:3px solid #fde047;border-bottom:3px solid #fde047;transform:translateX(-50%) rotate(45deg)}
+html.dark .say{border-color:#7dd3fc}
+html.dark .say::after{border-color:#7dd3fc}
+.say.out{opacity:0;transform:translateY(4px)}
+#titBot{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tit-eye{transition:transform .12s ease-out}
+.tit-blink{transform-box:fill-box;transform-origin:center;animation:titblink 5s infinite}
+@keyframes titblink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+@media (prefers-reduced-motion:reduce){.tit-blink{animation:none}.say{transition:none}}
