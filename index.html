@@ -147,7 +147,7 @@ const tw=()=>T.mode=="cd"?T.words[T.i]:nd(T.words[T.i]);
 const twHtml=v=>[...tw()].map((ch,k)=>{const t=v[k];return `<span class="${t==null?"":t==ch?"text-emerald-600":"text-red-500"}">${ch==" "?"&nbsp;":ch}</span>`}).join("");
 const g4line=()=>`Từ ${Math.min(T.i+1,10)}/10 · Đúng ${T.ok} · Sai ${T.bad}`;
 const g4adv=()=>{T.i++;
- if(T.i>=10){T.fin=true;T.el=(Date.now()-T.t0)/1000;T.wpm=Math.round(T.ok/Math.max(T.el,1)*60);T.s=T.ok>=9&&T.wpm>=12?3:T.ok>=6?2:1;S.games.g4=Math.max(S.games.g4||0,T.s);save();return render()}
+ if(T.i>=10){T.fin=true;celebrate();T.el=(Date.now()-T.t0)/1000;T.wpm=Math.round(T.ok/Math.max(T.el,1)*60);T.s=T.ok>=9&&T.wpm>=12?3:T.ok>=6?2:1;S.games.g4=Math.max(S.games.g4||0,T.s);save();return render()}
  $("#ti").value="";$("#tw").innerHTML=twHtml("");$("#ts").textContent=g4line()};
 const newX=()=>{X={qs:shuf([...TASKS.flatMap(t=>t.qs),...EXQ]).slice(0,15),a:[],run:false,fin:false,left:600,t0:0}};
 const fmt=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
@@ -167,8 +167,9 @@ bell(){S.bell=!S.bell;if(S.bell){const m=mine().map(a=>a.id);S.fresh=m.filter(i=
  start(id){const t=TASKS.find(x=>x.id==id);if(!t||isLK(t.l.id))return;S.quiz={t,qi:0,c:0,sel:null,fin:false};S.view="quiz";render();scrollTo(0,0)},
  ans(i){const q=S.quiz;if(q.sel!=null)return;q.sel=i;if(q.t.qs[q.qi].a==i)q.c++;render()},
  next(){const q=S.quiz;q.qi++;q.sel=null;
-  if(q.qi>=q.t.qs.length){q.fin=true;const old=S.prog[q.t.id];if(!old||old.c<q.c)S.prog[q.t.id]={c:q.c,n:q.t.qs.length};save()}
+  if(q.qi>=q.t.qs.length){q.fin=true;celebrate();const old=S.prog[q.t.id];if(!old||old.c<q.c)S.prog[q.t.id]={c:q.c,n:q.t.qs.length};save()}
   render();scrollTo(0,0)},
+ help(b){$("#help")?.classList.toggle("hidden",!b);$("#help")?.classList.toggle("flex",!!b)},
  theme(){const d=document.documentElement.classList.toggle("dark");document.documentElement.dataset.theme=d?"xmas":"tet";try{localStorage.setItem("dark",d?1:0)}catch(e){}fx();if(S.view=="teacher"&&S.role=="teacher")drawChart()},
  mas(){setTimeout(()=>{const m=$("#mas"),i=$("#pw");if(!m||!i)return;const f=document.activeElement==i;m.classList.toggle("m-down",f||i.type=="text");m.classList.toggle("m-cover",f&&i.type=="password")},0)},
  eye(){const i=$("#pw"),b=$("#eye");if(!i)return;const show=i.type=="password";i.type=show?"text":"password";b.textContent=show?"🙈":"👁️";i.focus();A.mas()},
@@ -187,14 +188,14 @@ bell(){S.bell=!S.bell;if(S.bell){const m=mine().map(a=>a.id);S.fresh=m.filter(i=
  g1l(i){if(G1.ok.includes(i))return;G1.sel=i;G1.msg="Giờ chọn biểu tượng nhé!";render()},
  g1r(j){if(G1.sel==null){G1.msg="Hãy chọn khái niệm trước nhé.";return render()}
   if(G1.sel==j){G1.ok.push(j);G1.msg="🎉 "+PAIRS[j][0]+" – ghép đúng rồi!";G1.sel=null;
-   if(G1.ok.length==8){G1.fin=true;const s=G1.miss<=2?3:G1.miss<=5?2:1;S.games.g1=Math.max(S.games.g1||0,s);G1.s=s;save()}}
+   if(G1.ok.length==8){G1.fin=true;celebrate();const s=G1.miss<=2?3:G1.miss<=5?2:1;S.games.g1=Math.max(S.games.g1||0,s);G1.s=s;save()}}
   else{G1.miss++;G1.msg="😅 Chưa khớp, em thử lại nhé!";G1.sel=null}
   render()},
  g2p(i){if(G2.ok)return;G2.ord.push(i);G2.pool=G2.pool.filter(x=>x!=i);render()},
  g2o(i){if(G2.ok)return;G2.ord=G2.ord.filter(x=>x!=i);G2.pool.push(i);render()},
  g2c(){if(G2.ord.join()=="0,1,2,3,4"){G2.ok=true;G2.msg="🎉 Cây cầu đã hoàn chỉnh! Em sắp xếp rất đúng."}
   else{G2.miss++;G2.msg="😅 Có một bước chưa đúng chỗ. Em thử lại nhé!";G2.pool=shuf([0,1,2,3,4]);G2.ord=[]}render()},
- g2n(){if(G2.lv>=2){G2.fin=true;const s=G2.miss<=1?3:G2.miss<=4?2:1;S.games.g2=Math.max(S.games.g2||0,s);G2.s=s;save()}
+ g2n(){if(G2.lv>=2){G2.fin=true;celebrate();const s=G2.miss<=1?3:G2.miss<=4?2:1;S.games.g2=Math.max(S.games.g2||0,s);G2.s=s;save()}
   else{G2.lv++;G2.pool=shuf([0,1,2,3,4]);G2.ord=[];G2.ok=false;G2.msg="Màn mới! Chạm các bước theo đúng thứ tự."}render()},
  xstart(){newX();X.run=true;X.t0=Date.now();clearInterval(TM);TM=setInterval(tickX,1000);render();scrollTo(0,0)},
  xa(i,j){if(X.run){X.a[i]=j;render()}},
@@ -209,7 +210,7 @@ bell(){S.bell=!S.bell;if(S.bell){const m=mine().map(a=>a.id);S.fresh=m.filter(i=
   const stop=m=>{clearInterval(M.id);M.run=false;M.step=-1;M.msg=m;render()};
   M.id=setInterval(()=>{
    if(i>=M.cmds.length){const L=MAZE[M.lv];
-    if(L.g[M.r][M.c]=="*"){M.win=true;const k=S.games.g3||0;if(M.lv==k){S.games.g3=k+1;save()}return stop("🎉 Robot đã tới ngôi sao!")}
+    if(L.g[M.r][M.c]=="*"){M.win=true;celebrate();const k=S.games.g3||0;if(M.lv==k){S.games.g3=k+1;save()}return stop("🎉 Robot đã tới ngôi sao!")}
     return stop("😅 Robot chưa tới ngôi sao. Em xóa lệnh và thử lại nhé!")}
    const c=M.cmds[i];M.step=i;i++;
    if(c==1)M.d=(M.d+3)%4;else if(c==2)M.d=(M.d+1)%4;
@@ -286,24 +287,36 @@ function aside(){
  <div class="card"><h3 class="font-extrabold text-xl mb-2">🏆 Top 3 xếp hạng</h3>${!S.u?`<p class="font-bold text-sm">Đăng nhập để xem bảng xếp hạng.</p>`:L.length?L.map((r,i)=>`<div class="flex items-center gap-2 py-1.5 font-bold"><span class="text-2xl">${["🥇","🥈","🥉"][i]}</span><span class="flex-1 truncate">${esc(r.name)}</span><span>⭐ ${r.score||0}</span></div>`).join(""):`<p class="font-bold text-sm opacity-70">${S.rank?"Chưa có học sinh nào.":"Đang tải…"}</p>`}<button class="btn !py-2 !text-base w-full mt-3" onclick="A.go('rank')">Xem Top 10</button></div></aside>`;
 }
 
+/* ===== FOOTER + HƯỚNG DẪN NHANH + ĂN MỪNG ===== */
+const FOOT={sv:"Huỳnh Gia Khánh",gv:"Nguyễn Thị Thanh Thảo"};
+let RV;
+const foot=()=>`<footer class="foot noprint mt-10 rounded-3xl p-5 text-center"><p class="logo text-lg md:text-xl font-extrabold">🚀 Nền tảng học Tin học trực tuyến qua nhiệm vụ – Tin học Vui</p><p class="font-bold mt-2">🎓 Sinh viên thực hiện: ${esc(FOOT.sv)}</p><p class="font-bold">📚 Giảng viên hướng dẫn: ${esc(FOOT.gv)}</p><p class="opacity-80 font-bold mt-1">Năm 2026 · <span class="tet">Chúc mừng năm mới 🧧</span><span class="xm">Giáng sinh an lành 🎄</span></p><button class="btn !py-2 !text-base mt-3" onclick="A.help(true)">❓ Hướng dẫn nhanh</button></footer>`;
+const helpBox=()=>`<div id="help" class="hidden noprint fixed inset-0 z-[60] items-center justify-center p-4 bg-black/55" onclick="A.help(false)"><div class="card max-w-md w-full relative" onclick="event.stopPropagation()"><button class="absolute top-3 right-3 w-10 h-10 rounded-full bg-slate-100 text-slate-800 font-extrabold" onclick="A.help(false)" aria-label="Đóng">✕</button><h2 class="text-2xl font-extrabold mb-3">❓ Hướng dẫn nhanh</h2><ol class="grid gap-3">${[["📺","Xem video","Vào Kho bài học, chọn một bài và xem video bài giảng."],["💎","Làm nhiệm vụ mở ngọc","Trả lời câu hỏi của từng nhiệm vụ. Xong cả 3 nhiệm vụ là viên ngọc của bài sáng lên!"],["🎮","Chơi game nhận sao","Vào mục Trò chơi, chơi và thắng để nhận thêm sao lên bảng xếp hạng."]].map(([i,t,d],k)=>`<li class="hlp flex gap-3 items-start rounded-2xl p-3"><span class="text-3xl">${i}</span><span><b>Bước ${k+1}: ${t}</b><br><span class="text-sm opacity-80">${d}</span></span></li>`).join("")}</ol><button class="btn w-full mt-4" onclick="A.help(false)">Đã hiểu!</button></div></div>`;
+function ting(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const x=ting.x||(ting.x=new C());if(x.state=="suspended")x.resume();const t=x.currentTime;[[880,0],[1318.5,.13]].forEach(([f,d])=>{const o=x.createOscillator(),g=x.createGain();o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.2,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+.9);o.connect(g);g.connect(x.destination);o.start(t+d);o.stop(t+d+1)})}catch(e){}}
+addEventListener("pointerdown",()=>{try{const C=window.AudioContext||window.webkitAudioContext;if(C&&!ting.x)ting.x=new C();if(ting.x&&ting.x.state=="suspended")ting.x.resume()}catch(e){}},{once:true});
+function celebrate(){ting();if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+ const c=document.documentElement.classList.contains("dark")?["#ef4444","#22c55e","#ffffff","#38bdf8","#fde047"]:["#dc2626","#f59e0b","#fde047","#f472b6","#fb923c"],w=document.createElement("div");
+ w.innerHTML=Array.from({length:70},()=>`<i class="cf" style="left:${(Math.random()*100).toFixed(1)}%;width:${6+Math.random()*6|0}px;height:${8+Math.random()*8|0}px;background:${c[Math.random()*c.length|0]};--dx:${(Math.random()*160-80)|0}px;--r:${(Math.random()*900-450)|0}deg;animation-delay:${(Math.random()*.5).toFixed(2)}s;animation-duration:${(2+Math.random()*1.6).toFixed(2)}s"></i>`).join("");
+ document.body.appendChild(w);setTimeout(()=>w.remove(),4500)}
+
 function chrome(h){
  const g=grp(S.view),dark=document.documentElement.classList.contains("dark");
  const link=([v,t])=>`<button onclick="A.go('${v}')" class="px-4 py-2 rounded-xl font-extrabold ${g==v?"bg-sky-500 text-white":"hover:bg-sky-100 dark:hover:bg-slate-700"}">${t}</button>`;
  const BN=[["home","🏠","Trang chủ"],["lessons","🗺️","Nhiệm vụ"],["games","🎮","Trò chơi"],["teacher","👩‍🏫","Giáo viên"],["account","👤","Tài khoản"]];
  return `${deco()}<header class="fixed top-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur shadow">
- <div class="max-w-6xl mx-auto h-16 px-4 flex items-center justify-between gap-2">
-  <button onclick="A.go('home')" class="logo flex items-center gap-2 text-2xl font-extrabold text-sky-600 dark:text-sky-300"><span class="text-3xl">🚀</span>Tin học Vui</button>
+ <div class="max-w-6xl mx-auto h-16 px-3 sm:px-4 flex items-center justify-between gap-1 sm:gap-2">
+  <button onclick="A.go('home')" class="logo flex items-center gap-1 sm:gap-2 whitespace-nowrap text-xl sm:text-2xl font-extrabold text-sky-600 dark:text-sky-300"><span class="hidden min-[400px]:inline text-2xl sm:text-3xl">🚀</span>Tin học Vui</button>
   <nav class="hidden md:flex gap-1">${NAVD.map(link).join("")}</nav>
-  <div class="flex items-center gap-2">
+  <div class="flex items-center gap-1 sm:gap-2">
    ${S.role=="student"?`<span class="hidden sm:inline-block px-3 py-1 rounded-full bg-amber-100 dark:bg-amber-900 font-extrabold">⭐ ${score()}</span>`:""}
-   ${S.role=="teacher"?`<a href="admin.html" class="px-3 py-2 rounded-xl bg-violet-500 text-white font-extrabold">⚙️<span class="hidden sm:inline"> Trang Quản trị</span></a>`:""}
-   ${S.u?`<button onclick="A.bell()" class="relative w-11 h-11 rounded-full bg-slate-100 dark:bg-slate-700 text-xl" aria-label="Thông báo">🔔${unread()?`<span class="absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-red-500 text-white text-xs font-extrabold flex items-center justify-center">${unread()}</span>`:""}</button>`:""}
-   <button onclick="A.theme()" class="w-11 h-11 rounded-full bg-slate-100 dark:bg-slate-700 text-xl" aria-label="Đổi giao diện Sáng/Tối"><b class="tet">🌙</b><b class="xm">☀️</b></button>
-   <button onclick="A.go('account')" class="btn !py-2 !px-4 !text-base bg-orange-500">${S.u?"👤 "+esc(S.name.split(" ").pop()):"Đăng nhập"}</button>
+   ${S.role=="teacher"?`<a href="admin.html" class="px-2 sm:px-3 py-2 rounded-xl bg-violet-500 text-white font-extrabold">⚙️<span class="hidden sm:inline"> Trang Quản trị</span></a>`:""}
+   ${S.u?`<button onclick="A.bell()" class="relative w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-slate-100 dark:bg-slate-700 text-lg sm:text-xl" aria-label="Thông báo">🔔${unread()?`<span class="absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-red-500 text-white text-xs font-extrabold flex items-center justify-center">${unread()}</span>`:""}</button>`:""}
+   <button onclick="A.theme()" class="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-slate-100 dark:bg-slate-700 text-lg sm:text-xl" aria-label="Đổi giao diện Sáng/Tối"><b class="tet">🌙</b><b class="xm">☀️</b></button>
+   <button onclick="A.go('account')" class="btn !py-2 !px-2.5 sm:!px-4 !text-sm sm:!text-base !min-h-[40px] whitespace-nowrap bg-orange-500">${S.u?"👤 "+esc(S.name.split(" ").pop()):"Đăng nhập"}</button>
   </div></div></header>${S.bell?bellPanel():""}
- <main class="max-w-6xl mx-auto px-4 pt-20 md:pt-24 pb-28 md:pb-10">${S.role==="pending_teacher"?`<div class="mb-4 rounded-2xl bg-amber-100 text-amber-900 px-4 py-3 font-bold">⏳ Tài khoản giáo viên đang chờ Admin duyệt. Sau khi được duyệt, hãy tải lại trang để dùng Trang Quản trị.</div>`:""}${S.err?`<div class="mb-4 rounded-2xl bg-red-100 text-red-800 px-4 py-3 font-bold">${esc(S.err)}</div>`:""}${h}</main>
+ <main class="max-w-6xl mx-auto px-4 pt-20 md:pt-24 pb-28 md:pb-10">${S.role==="pending_teacher"?`<div class="mb-4 rounded-2xl bg-amber-100 text-amber-900 px-4 py-3 font-bold">⏳ Tài khoản giáo viên đang chờ Admin duyệt. Sau khi được duyệt, hãy tải lại trang để dùng Trang Quản trị.</div>`:""}${S.err?`<div class="mb-4 rounded-2xl bg-red-100 text-red-800 px-4 py-3 font-bold">${esc(S.err)}</div>`:""}${h}${foot()}</main>
  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 grid grid-cols-5 bg-white dark:bg-slate-900 border-t shadow-[0_-4px_16px_rgba(0,0,0,.1)] pb-[env(safe-area-inset-bottom)]">
-  ${BN.map(([v,i,t])=>`<button onclick="A.go('${v}')" class="py-2 flex flex-col items-center text-xs font-extrabold ${g==v?"text-sky-600 dark:text-sky-300":"text-slate-500"}"><span class="text-2xl ${g==v?"scale-110":""}">${i}</span>${t}</button>`).join("")}</nav>`;
+  ${BN.map(([v,i,t])=>`<button onclick="A.go('${v}')" class="py-2 flex flex-col items-center text-xs font-extrabold ${g==v?"text-sky-600 dark:text-sky-300":"text-slate-500"}"><span class="text-2xl ${g==v?"scale-110":""}">${i}</span>${t}</button>`).join("")}</nav>${helpBox()}`;
 }
 
 function home(){
@@ -316,7 +329,7 @@ function home(){
   <p class="mt-3 text-lg md:text-xl opacity-95">Hoàn thành từng nhiệm vụ, trả lời câu hỏi, chơi trò chơi và nhận thật nhiều sao.</p>
   <div class="mt-5"><div class="flex justify-between font-extrabold mb-1"><span>Tiến độ của em</span><span>${p}%</span></div>${bar(p)}</div>
   <div class="mt-5 flex flex-wrap gap-3"><button class="btn bg-orange-500" onclick="A.go('lessons')">🚀 Bắt đầu phiêu lưu</button><button class="btn bg-white/25" onclick="A.go('games')">🎮 Chơi trò chơi</button></div></div>
-  <div class="text-center text-[8rem] md:text-[11rem] leading-none select-none">🤖</div></section>
+  <div class="bot text-center text-[8rem] md:text-[11rem] leading-none select-none">🤖</div></section>
  <h2 class="text-3xl font-extrabold mt-10 mb-4">4 chủ đề khám phá</h2>
  <div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-5">${CD.map(([n,ic,c,ls],i)=>`<button onclick="A.go('lessons')" class="card text-left hover:-translate-y-1 transition"><div class="w-16 h-16 rounded-2xl bg-gradient-to-br ${c} flex items-center justify-center text-4xl shadow">${ic}</div><h3 class="text-xl font-extrabold mt-3">Chủ đề ${i+1}</h3><p class="font-bold">${n}</p><p class="text-sm opacity-70 mt-1">${ls.length} bài học · ${ls.length*3} nhiệm vụ</p></button>`).join("")}</div>
  ${S.u?"":`<div class="card mt-8 flex flex-col md:flex-row items-center justify-between gap-3"><p class="text-lg font-bold">Đăng nhập để lưu tiến độ và điểm sao của em nhé!</p><button class="btn bg-sky-500" onclick="A.go('account')">Đăng nhập / Đăng ký</button></div>`}
@@ -498,7 +511,7 @@ function account(){
 const cg=()=>{const g=CG.find(x=>x.id==S.cgid)||{};return `<button class="font-extrabold text-sky-600 dark:text-sky-300 mb-3" onclick="A.go('games')">◀ Trò chơi</button><div class="card max-w-2xl mx-auto"><h2 class="text-2xl font-extrabold mb-3">${esc(g.ic||"")} ${esc(g.t||"")}</h2><div id="cgbox"></div></div>`};
 function render(){
  const V={cg,home,lessons,lesson,quiz,games,g1,g2,g3,g4,exam,rank,badges,cert,teacher,account};
- const y=scrollY;$("#app").innerHTML=chrome((V[S.view]||home)());scrollTo(0,y);
+ const y=scrollY,nv=S.view!==RV;RV=S.view;$("#app").classList.toggle("enter",nv);$("#app").innerHTML=chrome((V[S.view]||home)());scrollTo(0,y);
  if(S.view=="cg"){const g=CG.find(x=>x.id==S.cgid);import("./admin.js").then(m=>m.playGame($("#cgbox"),g))}
  if(S.view=="teacher"&&S.role=="teacher")drawChart();
  if(S.view=="g4"&&!T.fin)$("#ti")?.focus();
