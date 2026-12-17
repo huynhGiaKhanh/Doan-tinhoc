@@ -82,3 +82,34 @@ html.dark .tgl .kn{transform:translateX(42px)}
 .cane{display:inline-block;line-height:1.15;background:repeating-linear-gradient(-45deg,#ef4444 0 8px,#ffffff 8px 16px);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 1.5px #0f172a) drop-shadow(0 0 1.5px #0f172a) drop-shadow(0 0 1.5px #0f172a) drop-shadow(0 3px 4px #000c)}
 
 @media (prefers-reduced-motion:reduce){#fx{display:none}.sway,.cn,.hero::before{animation:none}}
+
+/* ===== BỔ SUNG: footer, chuyển động nhẹ, pháo giấy ===== */
+.foot{background:linear-gradient(135deg,#fff1cf,#fecaca);border:2px solid #f59e0b;box-shadow:0 8px 22px #dc262622}
+html.dark .foot{background:linear-gradient(135deg,#10213f,#0b2a3f);border-color:#7dd3fc88;box-shadow:0 8px 22px #0006}
+.hlp{background:#fff1cf}
+html.dark .hlp{background:#16305a}
+
+/* Thẻ hiện lên mượt khi mở trang (chỉ khi đổi trang, không lặp lại khi bấm trả lời) */
+@keyframes fin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+#app.enter main .card,#app.enter main .hero{animation:fin .5s ease backwards}
+#app.enter main .grid>:nth-child(2){animation-delay:.06s}
+#app.enter main .grid>:nth-child(3){animation-delay:.12s}
+#app.enter main .grid>:nth-child(4){animation-delay:.18s}
+#app.enter main .grid>:nth-child(5){animation-delay:.24s}
+#app.enter main .grid>:nth-child(n+6){animation-delay:.3s}
+
+/* Viên ngọc đã sáng: tỏa sáng + lấp lánh */
+.gem.lit{position:relative;animation:gempulse 2.4s ease-in-out infinite}
+.gem.lit::after{content:"✨";position:absolute;top:-4px;right:12%;font-size:.9rem;animation:twk 1.8s ease-in-out infinite}
+@keyframes gempulse{0%,100%{filter:drop-shadow(0 0 4px #fde047)}50%{filter:drop-shadow(0 0 13px #fde047) brightness(1.18)}}
+@keyframes twk{0%,100%{opacity:.2;transform:scale(.6)}50%{opacity:1;transform:scale(1.15)}}
+
+/* Robot Tít lắc lư nhẹ */
+.bot{transform-origin:50% 90%;animation:botfloat 3.4s ease-in-out infinite}
+@keyframes botfloat{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-10px) rotate(3deg)}}
+
+/* Pháo giấy */
+.cf{position:fixed;top:-16px;z-index:70;pointer-events:none;border-radius:2px;animation:cfall 2.6s cubic-bezier(.25,.6,.5,1) forwards}
+@keyframes cfall{to{transform:translate3d(var(--dx),108vh,0) rotate(var(--r))}}
+
+@media (prefers-reduced-motion:reduce){#app.enter main .card,#app.enter main .hero,.bot,.gem.lit,.gem.lit::after{animation:none}.cf{display:none}}
