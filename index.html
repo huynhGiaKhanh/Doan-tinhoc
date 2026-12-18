@@ -287,6 +287,30 @@ function aside(){
  <div class="card"><h3 class="font-extrabold text-xl mb-2">🏆 Top 3 xếp hạng</h3>${!S.u?`<p class="font-bold text-sm">Đăng nhập để xem bảng xếp hạng.</p>`:L.length?L.map((r,i)=>`<div class="flex items-center gap-2 py-1.5 font-bold"><span class="text-2xl">${["🥇","🥈","🥉"][i]}</span><span class="flex-1 truncate">${esc(r.name)}</span><span>⭐ ${r.score||0}</span></div>`).join(""):`<p class="font-bold text-sm opacity-70">${S.rank?"Chưa có học sinh nào.":"Đang tải…"}</p>`}<button class="btn !py-2 !text-base w-full mt-3" onclick="A.go('rank')">Xem Top 10</button></div></aside>`;
 }
 
+/* ===== FUN: cây của Tít, tủ đồ, combo, sự thật thú vị (nạp từ fun.js, lỗi thì bỏ qua) ===== */
+let FUN=null,FC={q:null,n:0,done:-1,ok:null,prev:0},FI=Math.random()*10|0,FT=0;
+import("./fun.js").then(m=>{FUN=m;render()}).catch(e=>console.warn("fun.js",e));
+const funUid=()=>S.u?S.u.uid:"guest";
+const funHat=()=>FUN?`<g id="titHat">${FUN.hatSvg(FUN.getHat(funUid(),score()))}</g>`:"";
+const funPlant=()=>FUN?FUN.plantHtml(pct(),score()):"";
+const funBtn=()=>FUN?`<button class="btn !py-1.5 !px-4 !text-sm !min-h-[36px] mt-3" onclick="funOpen(true)">👕 Tủ đồ</button>`:"";
+const funFactCard=()=>FUN?FUN.factCard(FI):"";
+const funCloset=()=>FUN?FUN.closetBox(funUid(),score()):"";
+function funTick(){
+ if(!FUN)return;
+ const q=S.view=="quiz"?S.quiz:null;
+ if(!q||q.fin){FC.q=null;return}
+ if(FC.q!==q)FC={q,n:0,done:-1,ok:null,prev:0};
+ if(q.sel==null)return;
+ if(FC.done!==q.qi){const ok=q.t.qs[q.qi].a==q.sel;FC.prev=FC.n;FC.n=ok?FC.n+1:0;FC.ok=ok;FC.done=q.qi}
+ const h=$("main .card h2");
+ if(h&&!$("#combo")){const L=FUN.combo(FC.n,FC.ok,FC.prev);if(L)h.insertAdjacentHTML("beforebegin",L)}
+}
+window.funOpen=b=>{const e=$("#closet");if(!e||!FUN)return;if(b){const l=$("#closetList");if(l)l.innerHTML=FUN.closetList(funUid(),score())}e.classList.toggle("hidden",!b);e.classList.toggle("flex",!!b)};
+window.funPick=id=>{if(!FUN)return;const u=funUid();if(FUN.setHat(u,id,score())){const h=$("#titHat");if(h)h.innerHTML=FUN.hatSvg(id);const l=$("#closetList");if(l)l.innerHTML=FUN.closetList(u,score())}};
+window.funWater=()=>{const t=$("#plantTip");if(!t||!FUN)return;t.textContent=FUN.plantMsg(pct(),score());t.classList.add("show");const b=t.nextElementSibling;if(b){b.classList.remove("wet");void b.offsetWidth;b.classList.add("wet")}clearTimeout(FT);FT=setTimeout(()=>{const x=$("#plantTip");if(x)x.classList.remove("show")},3800)};
+window.funFact=()=>{if(!FUN)return;FI=(FI+1)%FUN.FACTS.length;const e=$("#funFactTxt");if(e)e.textContent=FUN.FACTS[FI]};
+
 /* ===== ROBOT TÍT: mắt nhìn theo con trỏ + bong bóng thoại ===== */
 let TIT={i:0,t:0,f:0,raf:0,look:null};
 const titBuoi=()=>{const h=new Date().getHours();return h<11?"sáng":h<13?"trưa":h<18?"chiều":"tối"};
@@ -369,7 +393,7 @@ function chrome(h){
   </div></div></header>${S.bell?bellPanel():""}
  <main class="max-w-6xl mx-auto px-4 pt-20 md:pt-24 pb-28 md:pb-10">${S.role==="pending_teacher"?`<div class="mb-4 rounded-2xl bg-amber-100 text-amber-900 px-4 py-3 font-bold">⏳ Tài khoản giáo viên đang chờ Admin duyệt. Sau khi được duyệt, hãy tải lại trang để dùng Trang Quản trị.</div>`:""}${S.err?`<div class="mb-4 rounded-2xl bg-red-100 text-red-800 px-4 py-3 font-bold">${esc(S.err)}</div>`:""}${h}${foot()}</main>
  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 grid grid-cols-5 bg-white dark:bg-slate-900 border-t shadow-[0_-4px_16px_rgba(0,0,0,.1)] pb-[env(safe-area-inset-bottom)]">
-  ${BN.map(([v,i,t])=>`<button onclick="A.go('${v}')" class="py-2 flex flex-col items-center text-xs font-extrabold ${g==v?"text-sky-600 dark:text-sky-300":"text-slate-500"}"><span class="text-2xl ${g==v?"scale-110":""}">${i}</span>${t}</button>`).join("")}</nav>${helpBox()}`;
+  ${BN.map(([v,i,t])=>`<button onclick="A.go('${v}')" class="py-2 flex flex-col items-center text-xs font-extrabold ${g==v?"text-sky-600 dark:text-sky-300":"text-slate-500"}"><span class="text-2xl ${g==v?"scale-110":""}">${i}</span>${t}</button>`).join("")}</nav>${helpBox()}${funCloset()}`;
 }
 
 function home(){
@@ -382,9 +406,10 @@ function home(){
   <p class="mt-3 text-lg md:text-xl opacity-95">Hoàn thành từng nhiệm vụ, trả lời câu hỏi, chơi trò chơi và nhận thật nhiều sao.</p>
   <div class="mt-5"><div class="flex justify-between font-extrabold mb-1"><span>Tiến độ của em</span><span>${p}%</span></div>${bar(p)}</div>
   <div class="mt-5 flex flex-wrap gap-3"><button class="btn bg-orange-500" onclick="A.go('lessons')">🚀 Bắt đầu phiêu lưu</button><button class="btn bg-white/25" onclick="A.go('games')">🎮 Chơi trò chơi</button></div></div>
-  <div class="flex flex-col items-center select-none"><div id="titSay" class="say" role="status" aria-live="polite" onclick="titNext(true)"><span id="titTxt"></span></div><svg id="titBot" class="bot w-40 md:w-56" viewBox="0 0 200 200" role="button" aria-label="Robot Tít – bấm để nghe câu khác" onclick="titNext(true)"><defs><linearGradient id="titG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8fafc"/><stop offset="1" stop-color="#cbd5e1"/></linearGradient></defs><path d="M100 36V16" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/><circle cx="100" cy="11" r="7" fill="#f472b6"/><rect x="12" y="84" width="20" height="44" rx="10" fill="#f472b6"/><rect x="168" y="84" width="20" height="44" rx="10" fill="#f472b6"/><rect x="26" y="36" width="148" height="134" rx="44" fill="url(#titG)" stroke="#94a3b8" stroke-width="3"/><rect x="44" y="62" width="112" height="84" rx="30" fill="#0f172a"/><path d="M58 80Q60 70 76 70" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none" opacity=".25"/><circle cx="62" cy="126" r="6" fill="#f472b6" opacity=".6"/><circle cx="138" cy="126" r="6" fill="#f472b6" opacity=".6"/><path d="M88 128Q100 138 112 128" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" fill="none"/><g class="tit-eye"><g class="tit-blink"><circle cx="78" cy="100" r="14" fill="#38bdf8"/><circle cx="78" cy="100" r="14" fill="none" stroke="#bae6fd" stroke-width="2" opacity=".6"/><circle cx="73" cy="95" r="4.5" fill="#fff"/></g></g><g class="tit-eye"><g class="tit-blink"><circle cx="122" cy="100" r="14" fill="#38bdf8"/><circle cx="122" cy="100" r="14" fill="none" stroke="#bae6fd" stroke-width="2" opacity=".6"/><circle cx="117" cy="95" r="4.5" fill="#fff"/></g></g><circle cx="80" cy="158" r="4" fill="#fbbf24"/><circle cx="100" cy="158" r="4" fill="#4ade80"/><circle cx="120" cy="158" r="4" fill="#38bdf8"/></svg></div></section>
+  <div class="flex flex-col items-center select-none"><div id="titSay" class="say" role="status" aria-live="polite" onclick="titNext(true)"><span id="titTxt"></span></div><div class="flex items-end justify-center gap-1 md:gap-3"><svg id="titBot" class="bot w-32 md:w-40 xl:w-52 shrink-0" viewBox="0 0 200 200" role="button" aria-label="Robot Tít – bấm để nghe câu khác" onclick="titNext(true)"><defs><linearGradient id="titG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8fafc"/><stop offset="1" stop-color="#cbd5e1"/></linearGradient></defs><path d="M100 36V16" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/><circle cx="100" cy="11" r="7" fill="#f472b6"/><rect x="12" y="84" width="20" height="44" rx="10" fill="#f472b6"/><rect x="168" y="84" width="20" height="44" rx="10" fill="#f472b6"/><rect x="26" y="36" width="148" height="134" rx="44" fill="url(#titG)" stroke="#94a3b8" stroke-width="3"/><rect x="44" y="62" width="112" height="84" rx="30" fill="#0f172a"/><path d="M58 80Q60 70 76 70" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none" opacity=".25"/><circle cx="62" cy="126" r="6" fill="#f472b6" opacity=".6"/><circle cx="138" cy="126" r="6" fill="#f472b6" opacity=".6"/><path d="M88 128Q100 138 112 128" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" fill="none"/><g class="tit-eye"><g class="tit-blink"><circle cx="78" cy="100" r="14" fill="#38bdf8"/><circle cx="78" cy="100" r="14" fill="none" stroke="#bae6fd" stroke-width="2" opacity=".6"/><circle cx="73" cy="95" r="4.5" fill="#fff"/></g></g><g class="tit-eye"><g class="tit-blink"><circle cx="122" cy="100" r="14" fill="#38bdf8"/><circle cx="122" cy="100" r="14" fill="none" stroke="#bae6fd" stroke-width="2" opacity=".6"/><circle cx="117" cy="95" r="4.5" fill="#fff"/></g></g><circle cx="80" cy="158" r="4" fill="#fbbf24"/><circle cx="100" cy="158" r="4" fill="#4ade80"/><circle cx="120" cy="158" r="4" fill="#38bdf8"/>${funHat()}</svg>${funPlant()}</div>${funBtn()}</div></section>
  <h2 class="text-3xl font-extrabold mt-10 mb-4">4 chủ đề khám phá</h2>
  <div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-5">${CD.map(([n,ic,c,ls],i)=>`<button onclick="A.go('lessons')" class="card text-left hover:-translate-y-1 transition"><div class="w-16 h-16 rounded-2xl bg-gradient-to-br ${c} flex items-center justify-center text-4xl shadow">${ic}</div><h3 class="text-xl font-extrabold mt-3">Chủ đề ${i+1}</h3><p class="font-bold">${n}</p><p class="text-sm opacity-70 mt-1">${ls.length} bài học · ${ls.length*3} nhiệm vụ</p></button>`).join("")}</div>
+ ${funFactCard()}
  ${S.u?"":`<div class="card mt-8 flex flex-col md:flex-row items-center justify-between gap-3"><p class="text-lg font-bold">Đăng nhập để lưu tiến độ và điểm sao của em nhé!</p><button class="btn bg-sky-500" onclick="A.go('account')">Đăng nhập / Đăng ký</button></div>`}
  </div>${aside()}</div>`;
 }
@@ -570,6 +595,7 @@ function render(){
  if(S.view=="g4"&&!T.fin)$("#ti")?.focus();
  tickX();
  titTick();
+ funTick();
 }
 try{if(localStorage.getItem("dark")=="1")document.documentElement.classList.add("dark")}catch(e){}
 document.documentElement.dataset.theme=document.documentElement.classList.contains("dark")?"xmas":"tet";
